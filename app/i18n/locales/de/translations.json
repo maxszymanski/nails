@@ -202,7 +202,7 @@
 			"nails": "IND Nägel",
 			"display": "IND Kunststoffleiste",
 			"magnetic": "IND Magnetische Nägel ",
-			"transparent": "IND Transparente Nägels",
+			"transparent": "IND Transparente Nägel",
 			"frame": "IND Rahmen Display",
 			"cabinet": "IND Schrank Display"
 		},
@@ -1608,12 +1608,7 @@
 					},
 					{
 						"type": "list",
-						"items": [
-							"Transportkosten",
-							"Versandkosten",
-							"Arbeitskosten",
-							"Materialkosten"
-						]
+						"items": ["Transportkosten", "Versandkosten", "Arbeitskosten", "Materialkosten"]
 					},
 					{
 						"type": "paragraph",
