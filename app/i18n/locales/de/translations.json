@@ -81,6 +81,18 @@
 				"Nahaufnahme weißer Tips auf der IND Displayleiste und der Nummern A11 und A12",
 				"Leere IND Displayleiste mit Nummern und Steckplätzen für Mustertips",
 				"Weiße IND Displayleiste in Vorderansicht mit den Nummern A01–A12"
+			],
+			"stickersDisplay": [
+				"IND Aufkleberbögen mit paarweise wiederholten Nummern",
+				"Nummerierte IND Kunststoffleiste mit Mustertips als Anwendungsbeispiel für die Aufkleber",
+				"Nahaufnahme der Nummern A11 und A12 auf einer IND Leiste mit Mustertips",
+				"Weiße nummerierte IND Kunststoffleiste in Vorderansicht ohne Mustertips"
+			],
+			"stickersFrame": [
+				"IND Rahmendisplay mit magnetischen Mustertips und seitlichen Aufkleberbögen",
+				"IND Aufkleberbögen mit jeder Nummer in doppelter Ausführung",
+				"Nahaufnahme eines IND Rahmens mit Mustertips und doppelter Nummerierung A01–A15",
+				"Geschlossenes IND Schrankdisplay mit nummerierten magnetischen Mustertips auf der Vorderseite"
 			]
 		},
 		"compatible": {
@@ -197,6 +209,12 @@
 		"priceInfo": "Preis- und Versandinformationen",
 		"priceNotice": "Die angegebenen Preise enthalten 19 % MwSt. für Lieferungen nach Deutschland. Bei Auswahl eines anderen Lieferlandes kann sich der Betrag ändern und wird im Warenkorb nach den geltenden Mehrwertsteuerregelungen neu berechnet.",
 		"shippingCosts": "Zuzüglich Versandkosten.",
+		"numbering": {
+			"label": "Nummerierung der Aufkleber",
+			"placeholder": "Nummerierung auswählen",
+			"empty": "Bitte wählen Sie den Nummernbereich der Aufkleber.",
+			"selected": "{{range}} · {{total}} Aufkleber (je Nummer 2 Stück)"
+		},
 		"products": {
 			"title": "Produkte",
 			"nails": "IND Nägel",
@@ -204,17 +222,23 @@
 			"magnetic": "IND Magnetische Nägel ",
 			"transparent": "IND Transparente Nägel",
 			"frame": "IND Rahmen Display",
-			"cabinet": "IND Schrank Display"
+			"cabinet": "IND Schrank Display",
+			"stickersDisplay": "Aufkleber für IND-Kunststoffleiste",
+			"stickersFrame": "Aufkleber für IND Rahmen und Schrank display"
 		},
 		"description": {
+			"stickersDisplay": "Nummerierte Aufkleber-Streifen für die IND-Kunststoffleiste, passend zu IND Nägeln (Natur) und IND Transparenten Nägeln. Eine Packung enthält 24 Aufkleber: jeden der 12 Nummernwerte des gewählten Bereichs zweimal. Zur Verfügung stehen 15 Bereiche der Serien A–N und S, jeweils von 01 bis 12. Das Angebot umfasst ausschließlich die Aufkleber; die abgebildeten Mustertips und Displays sind nicht enthalten.",
+			"stickersFrame": "Nummerierte Aufkleber-Streifen für das IND-Rahmendisplay und IND-Schrankdisplay, passend zu IND Magnetischen Nägeln. Eine Packung enthält 30 Aufkleber: jeden der 15 Nummernwerte des gewählten Bereichs zweimal. Es stehen 20 Bereiche zur Verfügung: Serien A, B und C von 01 bis 90 sowie Serie D von 01 bis 30, jeweils in Gruppen von 15 Nummern. Das Angebot umfasst ausschließlich die Aufkleber; abgebildete Rahmen, Schränke und Mustertips sind nicht enthalten.",
 			"nails": "IND Nägel sind abnehmbare Mustertips zur professionellen Präsentation von Nagellackfarben und Designs. Die Tips können direkt am Finger anprobiert werden und ermöglichen eine realistische Farbdarstellung auf der Hand. In Kombination mit der IND Displayleiste bieten sie eine innovative und vielseitige Display-Lösung.",
 			"display": "IND Kunststoffleiste ist eine minimalistische Präsentationseinheit mit doppelseitigem Klebeband – geeignet für nahezu jedes Regalsystem in der Beauty- und Nagelstyling-Branche.",
-			"magnetic": "IND Magnetnägel sind abnehmbare Muster für die professionelle Präsentation von Nagellackfarben und Nagelverzierungen. Die Muster lassen sich direkt am Finger anprobieren, wodurch die Farbe an der Hand realistisch dargestellt wird. In Kombination mit dem IND Rahmendisplay, dem IND Schrankdisplay und der IND Displayleiste bilden sie eine innovative und vielseitige Präsentationslösung. Mindestbestellmenge: 10 Stück.",
+			"magnetic": "IND Magnetnägel sind abnehmbare Muster für die professionelle Präsentation von Nagellackfarben und Nagelverzierungen. Die Muster lassen sich direkt am Finger anprobieren, wodurch die Farbe an der Hand realistisch dargestellt wird. In Kombination mit dem IND Rahmendisplay, dem IND Schrankdisplay und der IND Displayleiste bilden sie eine innovative und vielseitige Präsentationslösung.",
 			"transparent": "IND Nails Transparent sind abnehmbare Mustertips zur professionellen Präsentation von Nagellackfarben und Designs. Die Tips können direkt am Finger anprobiert werden und ermöglichen eine realistische Farbdarstellung auf der Hand. In Kombination mit der IND Displayleiste bieten sie eine innovative und vielseitige Display-Lösung.",
 			"frame": "Der IND Display Frame ist ein modernes Display mit Rahmen, das für die elegante Präsentation von Nagelfarben und -designs konzipiert wurde. Er eignet sich ideal für Kosmetikstudios sowie den Einzelhandel, hilft bei der Organisation Ihrer Kollektion und sorgt für eine übersichtliche, ansprechende Warenpräsentation. Das Display lässt sich sowohl an der Wand montieren als auch freistehend nutzen und verleiht Ihrem Angebot einen stilvollen, professionellen Look.",
 			"cabinet": "Die IND-Vitrine verbindet eine elegante Präsentation mit praktischem Stauraum. Ihr Äußeres erinnert an eine klassische Vitrine mit Rahmen, während der Innenraum über Ablagen zur geordneten Aufbewahrung von Nagelzubehör verfügt. Der Schrank lässt sich für einen einfachen Zugriff auf den Inhalt öffnen und kann entweder auf einer Arbeitsfläche aufgestellt oder an der Wand montiert werden."
 		},
 		"features": {
+			"stickersDisplay": ["Für die IND-Kunststoffleiste", "Passend zu IND Nägeln (Natur) und IND Transparenten Nägeln", "12 Nummern in doppelter Ausführung: insgesamt 24 Aufkleber", "15 Bereiche: A01–A12 bis N01–N12 sowie S01–S12", "Doppelte Nummerierung erleichtert die Zuordnung von Farben und Mustertips"],
+			"stickersFrame": ["Für IND-Rahmendisplay und IND-Schrankdisplay", "Passend zu IND Magnetischen Nägeln", "15 Nummern in doppelter Ausführung: insgesamt 30 Aufkleber", "20 Bereiche aus den Serien A, B, C und D", "Serien A–C: 01–90; Serie D: 01–30, in Gruppen von je 15 Nummern"],
 			"title": "Produktmerkmale",
 			"nails": [
 				"Aus Kunststoff in Naturfarbe",
@@ -261,9 +285,11 @@
 			]
 		},
 		"includes": {
+			"stickersDisplay": ["24 Aufkleber: 12 Nummern des gewählten Bereichs, jede Nummer zweimal", "Ohne Kunststoffleiste und Mustertips"],
+			"stickersFrame": ["30 Aufkleber: 15 Nummern des gewählten Bereichs, jede Nummer zweimal", "Ohne Rahmen, Schrankdisplay und Mustertips"],
 			"title": "Lieferumfang des Sets",
-			"nails": ["12 IND Nägel", "24 Aufkleber mit doppelter Nummerierung"],
-			"magnetic": ["10 IND Magnetische Nägel", "20 Aufkleber mit doppelter Nummerierung"],
+			"nails": ["12 IND Nägel"],
+			"magnetic": ["10 IND Magnetische Nägel"],
 			"display": [
 				"Kunststoff-Displayleiste mit Nummerierung und doppelseitigem Klebeband",
 				"12 IND Nägel",
@@ -277,7 +303,7 @@
 				"2 Dübel (Ø 6 mm) inkl. Schrauben",
 				"Kunststoffhilfe mit 4 Magneten"
 			],
-			"transparent": ["12 IND IND Transparente Nägel", "24 Aufkleber mit doppelter Nummerierung"],
+			"transparent": ["12 IND IND Transparente Nägel"],
 			"cabinet": [
 				"IND Display (für Stand- und Wandmontage)",
 				"Aufstellhilfe",
@@ -1919,6 +1945,11 @@
 		"orderExpired": "Dieser Bestellversuch ist abgelaufen. Bitte kontaktiere uns, um den Status zu prüfen, bevor du erneut bestellst."
 	},
 	"checkout": {
+		"minimumFaqTitle": "Gibt es einen Mindestbestellwert?",
+		"minimumPolicy": "Der Mindestbestellwert beträgt {{minimum}} für Produkte nach Rabatten, ohne Versandkosten. Maßgeblich ist der im Checkout berechnete Warenwert mit der für die Lieferung geltenden MwSt. bzw. nach einer bestätigten MwSt.-Befreiung.",
+		"minimumCartTitle": "Mindestbestellwert: {{minimum}}.",
+		"minimumEstimate": "Es fehlen noch {{remaining}}.",
+		"minimumShortfall": "Es fehlen noch {{remaining}} bis zum Mindestbestellwert von {{minimum}} (Produkte nach Rabatten und mit der geltenden MwSt., ohne Versandkosten). Bitte ergänzen Sie Ihren Warenkorb.",
 		"country": "Lieferland",
 		"outsideEu": "Anderes Nicht-EU-Land / Gebiet mit besonderen MwSt.-Regeln",
 		"business": "Als Unternehmen bestellen",
@@ -1927,6 +1958,8 @@
 		"vatId": "USt-IdNr. mit Länderpräfix (optional, MIAS/VIES-Prüfung)",
 		"importTaxes": "Shop-MwSt.: 0 % (Ausfuhr in ein Nicht-EU-Land). Bei der Zustellung können lokale Einfuhrumsatzsteuer, Zoll- oder Beförderungsgebühren anfallen.",
 		"netProducts": "Warenwert netto",
+		"germanGrossProducts": "Warenwert inkl. 19% MwSt. (DE)",
+		"grossSavings": "Sie sparen (inkl. MwSt.)",
 		"savings": "Sie sparen (netto)",
 		"productVat": "MwSt. auf Produkte",
 		"grossShipping": "Versand inkl. MwSt.",
@@ -1934,13 +1967,18 @@
 		"calculating": "Bestellbetrag wird berechnet...",
 		"retry": "Neu berechnen",
 		"errors": {
+			"MINIMUM_ORDER": "Der Warenwert nach Rabatten und mit der geltenden MwSt. liegt unter dem Mindestbestellwert von {{minimum}}. Versandkosten zählen nicht dazu. Bitte ergänzen Sie Ihren Warenkorb.",
 			"VAT_INVALID": "Die USt-IdNr. konnte nicht bestätigt werden. Bitte prüfen Sie die Nummer und das Lieferland oder kontaktieren Sie uns.",
 			"VAT_UNAVAILABLE": "Die MIAS/VIES-Prüfung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut oder kontaktieren Sie uns per E-Mail.",
 			"MANUAL_QUOTE": "Für diese Lieferung ist ein individuelles Angebot erforderlich. Bitte kontaktieren Sie uns per E-Mail.",
 			"UK_MANUAL_QUOTE": "Alle Bestellungen in das Vereinigte Königreich, einschließlich Nordirland, bearbeiten wir ausschließlich per E-Mail. Bitte kontaktieren Sie uns.",
 			"WEIGHT_LIMIT": "Diese Bestellung überschreitet die Grenze von 30 kg. Eine Online-Bestellung ist nicht möglich. Bitte kontaktieren Sie uns direkt per E-Mail für ein Versandangebot.",
 			"QUOTE_CHANGED": "Bestellbetrag oder MwSt.-Satz haben sich geändert. Bitte berechnen Sie die Bestellung vor der Bestätigung erneut.",
-			"QUOTE_UNAVAILABLE": "Die Bestellung konnte nicht berechnet werden. Bitte versuchen Sie es erneut."
+			"QUOTE_UNAVAILABLE": "Die Bestellung konnte nicht berechnet werden. Bitte versuchen Sie es erneut.",
+			"VARIANT_REQUIRED": "Bitte wählen Sie für jede Aufkleberposition eine Nummerierung aus, um fortzufahren.",
+			"INVALID_VARIANT": "Die gewählte Nummerierung ist ungültig. Bitte wählen Sie diese im Warenkorb erneut aus.",
+			"UNAVAILABLE_PRODUCT": "Das Produkt oder die gewählte Nummerierung ist derzeit nicht verfügbar. Bitte prüfen Sie den Warenkorb.",
+			"INVALID_CART": "Der Warenkorb ist ungültig oder das Limit von 10.000 Stück pro Position wurde überschritten. Bitte prüfen Sie den Warenkorb."
 		}
 	},
 	"validation": {

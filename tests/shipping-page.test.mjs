@@ -23,10 +23,11 @@ function loadModule(relativePath, translations) {
 				const value = key.split('.').reduce((copy, part) => copy?.[part], translations)
 				if (options?.returnObjects) assert.ok(Array.isArray(value))
 				else assert.equal(typeof value, 'string', `Missing translation: ${key}`)
-				return typeof value === 'string' && options?.weight !== undefined ? value.replace('{{weight}}', String(options.weight)) : value
+				return typeof value === 'string' ? value.replace(/\{\{(\w+)\}\}/g, (_, key) => String(options?.[key] ?? '{{' + key + '}}')) : value
 			} }),
 		}
 		if (name.startsWith('@/')) return loadModule(`${name.slice(2)}${name.endsWith('/Pill') ? '.tsx' : '.ts'}`, translations)
+		if (name.startsWith('./')) return loadModule(path.relative(root, path.resolve(path.dirname(filename), name + '.tsx')), translations)
 		return require(name)
 	}
 	vm.runInNewContext(`(function(require, exports) { ${compiled}\n })`, { URL }, { filename })(localRequire, exports)
@@ -38,6 +39,21 @@ const markup = value => renderToStaticMarkup(value)
 const countries = new Map([[1, 'DE'], [2, 'PL'], [3, 'CH'], [4, 'NO'], [5, 'AE']])
 
 for (const lng of ['de', 'en', 'pl']) {
+	test('FAQ explains the same minimum without changing existing answers in ' + lng, async () => {
+		const translations = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/' + lng + '/translations.json'), 'utf8'))
+		const { MINIMUM_ORDER_CENTS } = loadModule('src/lib/checkout.ts', translations)
+		const faq = loadModule('src/components/ui/FaqSection.tsx', translations)
+		const html = markup(await faq.default())
+		const minimum = `${(MINIMUM_ORDER_CENTS / 100).toFixed(2).replace('.', ',')} EUR`
+		assert.ok(html.includes(markup(translations.checkout.minimumFaqTitle)))
+		assert.ok(html.includes(markup(translations.checkout.minimumPolicy.replace('{{minimum}}', minimum))))
+		for (const item of translations.faqItems) {
+			assert.ok(html.includes(markup(item.title)))
+			assert.ok(html.includes(markup(item.answer)))
+		}
+		assert.doesNotMatch(html, /\{\{minimum\}\}/)
+	})
+
 	test('shipping page renders all sections, accessible tables and checkout-matched prices in ' + lng, async () => {
 		const translations = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/' + lng + '/translations.json'), 'utf8'))
 		const copy = translations.shippingPayment
@@ -45,8 +61,11 @@ for (const lng of ['de', 'en', 'pl']) {
 		const { company } = loadModule('src/data/company.ts', translations)
 		const { products } = loadModule('src/data/products.ts', translations)
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', translations)
+		const { MINIMUM_ORDER_CENTS } = loadModule('src/lib/checkout.ts', translations)
 		const params = Promise.resolve({ lng })
 		const html = markup(await page.default({ params }))
+		assert.ok(html.includes(markup(translations.checkout.minimumPolicy.replace('{{minimum}}', new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' }).format(MINIMUM_ORDER_CENTS / 100)))))
+		assert.doesNotMatch(html, /\{\{minimum\}\}/)
 		assert.equal(copy.sections.length, 13)
 		assert.equal((html.match(/<h1\b/g) || []).length, 1)
 		assert.equal((html.match(/<h2 class="text-\[32px\] leading-10"/g) || []).length, 13)

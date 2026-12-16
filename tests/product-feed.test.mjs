@@ -32,15 +32,34 @@ function parseFeed(xml) {
 	return new XMLParser({ ignoreAttributes: false, parseTagValue: false }).parse(xml)
 }
 
-const { products, PRODUCT_BRAND } = loadModule('src/data/products.ts')
+const { products: catalog, PRODUCT_BRAND } = loadModule('src/data/products.ts')
+const products = catalog.filter(product => !product.variants)
 const { productFeedXml } = loadModule('src/lib/product-feed.ts')
 const { productStructuredData } = loadModule('src/lib/structured-data.ts')
 const { calculateQuote } = loadModule('src/lib/checkout.ts')
 const { SITE_URL } = loadModule('src/lib/seo.ts')
 const translations = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/de/translations.json'), 'utf8'))
-const expectedGross = ['8.57', '14.28', '8.57', '95.19', '118.99', '17.73']
-const expectedSale = ['6.00', '10.00', '6.00', '47.60', '59.50', '12.41']
+const expectedGross = ['6.07', '11.08', '6.07', '95.19', '118.99', '17.73']
+const expectedSale = ['4.25', '7.76', '4.25', '47.60', '59.50', '12.41']
 const feed = parseFeed(productFeedXml())
+
+test('stickers publish two general products, not 35 variants, with regular prices matching checkout and JSON-LD', () => {
+	for (const product of catalog.filter(product => product.variants)) {
+		const entries = feed.rss.channel.item.filter(item => item['g:id'] === product.sku)
+		assert.equal(entries.length, 1)
+		const item = entries[0]
+		const data = productStructuredData(product, 'de', translations.products.products[product.name], translations.products.description[product.name])
+		assert.equal(item['g:price'], `${data.offers.price} EUR`)
+		assert.equal(item['g:sale_price'], undefined)
+		assert.equal(item['g:link'], data.url)
+		assert.equal(item['g:availability'], 'in_stock')
+		for (const variant of product.variants) {
+			assert.ok(!feed.rss.channel.item.some(item => item['g:id'] === variant.sku))
+			const quote = calculateQuote({ items: [{ id: product.id, variantId: variant.id, quantity: 1 }] }, 'DE')
+			assert.equal(quote.subtotalCents + quote.productVatCents, Math.round(Number(data.offers.price) * 100))
+		}
+	}
+})
 
 test('the feed is a complete UTF-8 RSS 2.0 catalog in the Google namespace', () => {
 	assert.equal(feed['?xml']['@_encoding'], 'UTF-8')
@@ -49,7 +68,7 @@ test('the feed is a complete UTF-8 RSS 2.0 catalog in the Google namespace', () 
 	assert.equal(feed.rss.channel.title, PRODUCT_BRAND)
 	assert.equal(feed.rss.channel.link, `${SITE_URL}/de`)
 	assert.equal(feed.rss.channel.language, 'de-DE')
-	assert.equal(feed.rss.channel.item.length, 6)
+	assert.equal(feed.rss.channel.item.length, 8)
 	assert.equal(productFeedXml(), productFeedXml())
 })
 
@@ -58,7 +77,7 @@ test('catalog identifiers are fixed, unique and separate from internal cart IDs 
 		[0, 'ind-nails'], [1, 'ind-magnetic'], [2, 'ind-transparent'],
 		[3, 'ind-frame'], [4, 'ind-cabinet'], [5, 'ind-display'],
 	])
-	assert.equal(new Set(feed.rss.channel.item.map(item => item['g:id'])).size, 6)
+	assert.equal(new Set(feed.rss.channel.item.map(item => item['g:id'])).size, 8)
 	for (const item of feed.rss.channel.item) {
 		assert.match(item['g:id'], /^[a-z0-9-]{1,50}$/)
 		assert.equal(item['g:identifier_exists'], 'no')
@@ -116,9 +135,9 @@ test('removing a discount or setting it to zero removes sale fields without chan
 		})
 		const item = parseFeed(serialize()).rss.channel.item
 		assert.equal(item['g:id'], 'ind-nails')
-		assert.equal(item['g:price'], '8.57 EUR')
+		assert.equal(item['g:price'], '6.07 EUR')
 		assert.equal(item['g:sale_price'], undefined)
-		assert.equal(productStructuredData(product, 'de', 'Test', 'Test').offers.price, '8.57')
+		assert.equal(productStructuredData(product, 'de', 'Test', 'Test').offers.price, '6.07')
 	}
 })
 
@@ -132,7 +151,7 @@ test('XML serialization preserves special characters and cannot inject products 
 		'@/app/i18n/locales/de/translations.json': copy,
 	})
 	const items = parseFeed(serialize()).rss.channel.item
-	assert.equal(items.length, 6)
+	assert.equal(items.length, 8)
 	assert.equal(items[0]['g:title'], title)
 	assert.equal(items[0]['g:description'], description)
 	assert.equal(items[0].item, undefined)

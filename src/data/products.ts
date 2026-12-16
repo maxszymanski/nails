@@ -1,4 +1,17 @@
-export type ProductName = 'nails' | 'magnetic' | 'transparent' | 'frame' | 'cabinet' | 'display'
+export type ProductName = 'nails' | 'magnetic' | 'transparent' | 'frame' | 'cabinet' | 'display' | 'stickersDisplay' | 'stickersFrame'
+
+export type ProductVariant = {
+	id: string
+	sku: string
+	series: string
+	start: number
+	end: number
+	inStock: boolean
+}
+
+export function variantLabel(variant: ProductVariant) {
+	return `${variant.series}${String(variant.start).padStart(2, '0')}–${variant.series}${String(variant.end).padStart(2, '0')}`
+}
 
 export type Product = {
 	id: number
@@ -12,6 +25,7 @@ export type Product = {
 	weightGrams: number
 	images: string[]
 	patent?: string
+	variants?: ProductVariant[]
 }
 export const PRODUCT_BRAND = 'Iwon Nail Display'
 
@@ -28,7 +42,7 @@ export const products: Product[] = [
 		sku: 'ind-nails',
 		name: 'nails',
 		slug: `fingernagel`,
-		price: 7.2,
+		price: 5.1,
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
@@ -46,7 +60,7 @@ export const products: Product[] = [
 		sku: 'ind-magnetic',
 		name: 'magnetic',
 		slug: `magnetnagel`,
-		price: 12,
+		price: 9.31,
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
@@ -64,7 +78,7 @@ export const products: Product[] = [
 		sku: 'ind-transparent',
 		name: 'transparent',
 		slug: `transparente-nagel`,
-		price: 7.2,
+		price: 5.1,
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
@@ -127,6 +141,53 @@ export const products: Product[] = [
 			'/assets/display/display-nails-3.png',
 			'/assets/display/display-nails-4.png',
 		],
+	},
+	{
+		id: 6,
+		sku: 'ind-stickers-display',
+		name: 'stickersDisplay',
+		slug: 'aufkleber-kunststoffleiste',
+		price: 2.1,
+		inStock: true,
+		googleProductCategory: '499897',
+		// Provisional weight per pack, to be confirmed before production.
+		weightGrams: 5,
+		images: [
+			'/assets/frame/frame-nails-4.png',
+			'/assets/display/display-nails.png',
+			'/assets/display/display-nails-2.png',
+			'/assets/display/display-nails-4.png',
+		],
+		variants: 'ABCDEFGHIJKLMNS'.split('').map(series => ({
+			id: `${series.toLowerCase()}01-${series.toLowerCase()}12`,
+			sku: `ind-stickers-display-${series.toLowerCase()}01-${series.toLowerCase()}12`,
+			series, start: 1, end: 12, inStock: true,
+		})),
+	},
+	{
+		id: 7,
+		sku: 'ind-stickers-frame',
+		name: 'stickersFrame',
+		slug: 'aufkleber-rahmen-schrankdisplay',
+		price: 2.69,
+		inStock: true,
+		googleProductCategory: '499897',
+		// Provisional weight per pack, to be confirmed before production.
+		weightGrams: 5,
+		images: [
+			'/assets/frame/frame-nails-3.png',
+			'/assets/frame/frame-nails-4.png',
+			'/assets/frame/frame-nails-2.png',
+			'/assets/cabinet/cabinet-nails-2.png',
+		],
+		variants: ['A', 'B', 'C', 'D'].flatMap(series =>
+			Array.from({ length: series === 'D' ? 2 : 6 }, (_, index) => {
+				const start = index * 15 + 1
+				const end = start + 14
+				const id = `${series.toLowerCase()}${String(start).padStart(2, '0')}-${series.toLowerCase()}${end}`
+				return { id, sku: `ind-stickers-frame-${id}`, series, start, end, inStock: true }
+			}),
+		),
 	},
 ]
 

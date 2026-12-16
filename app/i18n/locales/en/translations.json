@@ -34,9 +34,9 @@
 		"organizer": "Close-up of a white IND frame with rows of sample tips and number labels",
 		"magnetic": "Pink nail colour sample tips with visible clips and magnetic attachments",
 		"nonmagnetic": "White sample tip on an A01 clip, resting on a cube with the Iwon logo",
-		"display": "Numbered IND display bar with red sample tips and loose tips beside it",
+		"display": "Numbered IND Display Bar with red sample tips and loose tips beside it",
 		"frame": "White IND frame with three rows of numbered nail colour sample tips",
-		"displayOption": "White IND display bar with numbered positions and white sample tips",
+		"displayOption": "White IND Display Bar with numbered positions and white sample tips",
 		"organization": "IND frame with sample tips and sheets of numbered colour identification stickers",
 		"showImage": "Show image: {{description}}",
 		"carousel": {
@@ -77,10 +77,22 @@
 				"A01–A30 sticker sheets for identifying colours in an IND cabinet"
 			],
 			"display": [
-				"White numbered IND display bar with white sample tips, viewed at an angle",
-				"Close-up of white tips on an IND display bar and the A11 and A12 labels",
-				"Empty IND display bar with numbers and slots for attaching sample tips",
-				"White IND display bar viewed from the front with A01–A12 labels"
+				"White numbered IND Display Bar with white sample tips, viewed at an angle",
+				"Close-up of white tips on an IND Display Bar and the A11 and A12 labels",
+				"Empty IND Display Bar with numbers and slots for attaching sample tips",
+				"White IND Display Bar viewed from the front with A01–A12 labels"
+			],
+			"stickersDisplay": [
+				"IND sticker sheets with paired number labels",
+				"Numbered IND Display Bar with sample tips illustrating how the stickers are used",
+				"Close-up of the A11 and A12 labels on an IND Display Bar with sample tips",
+				"Front view of a white numbered IND Display Bar without sample tips"
+			],
+			"stickersFrame": [
+				"IND frame with magnetic sample tips and numbered sticker sheets on either side",
+				"IND sticker sheets with each number repeated twice",
+				"Close-up of an IND frame with sample tips and paired A01–A15 labels",
+				"Closed IND cabinet with numbered magnetic sample tips on the front"
 			]
 		},
 		"compatible": {
@@ -197,29 +209,41 @@
 		"priceInfo": "Price and shipping information",
 		"priceNotice": "Prices include 19% VAT for delivery to Germany. For delivery to another country, the amount may differ and will be recalculated in the cart according to the applicable VAT rules.",
 		"shippingCosts": "Shipping costs are charged separately.",
+		"numbering": {
+			"label": "Sticker numbering",
+			"placeholder": "Choose numbering",
+			"empty": "Choose the number range for your stickers.",
+			"selected": "{{range}} · {{total}} stickers (2 of each number)"
+		},
 		"products": {
 			"title": "Products",
 			"nails": "IND Nails",
-			"display": "IND Displaybar",
+			"display": "IND Display Bar",
 			"magnetic": "IND Magnetic Nails",
 			"transparent": "IND Transparent Nails",
 			"frame": "IND Frame Display",
-			"cabinet": "IND Cabinet Display"
+			"cabinet": "IND Cabinet Display",
+			"stickersDisplay": "IND Display Bar Stickers",
+			"stickersFrame": "IND Frame & Cabinet Stickers"
 		},
 		"description": {
+			"stickersDisplay": "Numbered stickers for the plastic IND Display Bar, designed for IND Nails (Natur) and IND Transparent Nail Tips. Each pack contains 24 stickers: two copies of each of the 12 numbers in the selected range. There are 15 ranges in series A–N and S, numbered 01 to 12. This product includes stickers only; the sample tips and displays shown in the photos are not included.",
+			"stickersFrame": "Numbered stickers for the IND Frame Display and IND Cabinet Display, designed for IND Magnetic Nail Tips. Each pack contains 30 stickers: two copies of each of the 15 numbers in the selected range. There are 20 ranges: series A, B and C run from 01 to 90, and series D from 01 to 30, in groups of 15 numbers. This product includes stickers only; the frame, cabinet and sample tips shown in the photos are not included.",
 			"nails": "IND Nails are removable tips designed for the professional display of nail colors and nail art. They can be placed directly on the finger, allowing for a realistic assessment of the color against the hand. They offer an innovative and versatile display solution.",
-			"display": "The IND Display Strip is a minimalist display unit featuring double-sided adhesive tape-suitable for almost any shelving unit in the beauty and nail styling industries.",
-			"magnetic": "IND Magnetic Nails are removable tips designed for the professional presentation of nail polish colors and nail art. These tips can be tried on directly on the finger, allowing for a realistic visualization of the color on the hand. When combined with the IND Frame Display, IND Cabinet Display, and IND Displaybar, they form an innovative and versatile display solution. Minimum order quantity: 10 pieces.",
-			"transparent": "IND Transparent Nail Tips are removable swatches designed for the professional presentation of nail polish colors and nail art. They can be tried on directly, allowing for a realistic visualization of the color on the hand. When paired with the IND display rail, they offer an innovative and versatile display solution.",
+			"display": "The IND Display Bar is a minimalist display unit featuring double-sided adhesive tape-suitable for almost any shelving unit in the beauty and nail styling industries.",
+			"magnetic": "IND Magnetic Nails are removable tips designed for the professional presentation of nail polish colors and nail art. These tips can be tried on directly on the finger, allowing for a realistic visualization of the color on the hand. When combined with the IND Frame Display, IND Cabinet Display, and IND Display Bar, they form an innovative and versatile display solution.",
+			"transparent": "IND Transparent Nail Tips are removable swatches designed for the professional presentation of nail polish colors and nail art. They can be tried on directly, allowing for a realistic visualization of the color on the hand. When paired with the IND Display Bar, they offer an innovative and versatile display solution.",
 			"frame": "IND Frame Display is a modern, framed display designed for the elegant presentation of nail colors and designs. Ideal for beauty salons and retail stores, it helps organize your collection while ensuring a clear, attractive display. It can be wall-mounted or used as a freestanding unit, offering a stylish and professional look.",
 			"cabinet": "IND Cabinet Display combines elegant presentation with practical storage. Its exterior resembles a classic framed display, while the interior features shelves for organizing nail accessories. The cabinet opens for easy access to its contents and can be placed on a countertop or mounted on the wall."
 		},
 		"features": {
+			"stickersDisplay": ["For the plastic IND Display Bar", "Compatible with IND Nails (Natur) and IND Transparent Nail Tips", "12 paired numbers: 24 stickers in total", "15 ranges: A01–A12 through N01–N12, plus S01–S12", "Paired numbering helps match colours to sample tips"],
+			"stickersFrame": ["For the IND Frame Display and IND Cabinet Display", "Compatible with IND Magnetic Nail Tips", "15 paired numbers: 30 stickers in total", "20 ranges across series A, B, C and D", "Series A–C: 01–90; series D: 01–30, in groups of 15 numbers"],
 			"title": "Features",
 			"nails": [
 				"Made of clear, transparent plastic",
 				"Natural and precise color reproduction",
-				"Can be connected to the IND Display Strip",
+				"Can be connected to the IND Display Bar",
 				"Can be placed directly on one stick or all ten fingers",
 				"Thanks to the U-shaped design and spring mechanism, the swatches stay securely attached to the sticks",
 				"Suitable for every finger shape"
@@ -227,7 +251,7 @@
 			"magnetic": [
 				"Made of plastic in a natural shade",
 				"Natural and precise color reproduction",
-				"Can be connected to the IND frame display, IND cabinet display, and IND display bar.",
+				"Can be connected to the IND frame display, IND cabinet display, and IND Display Bar.",
 				"Can be placed directly on one stick or all ten fingers",
 				"Thanks to the U-shaped design and spring mechanism, the swatches stay securely attached to the sticks",
 				"Suitable for every finger shape"
@@ -237,7 +261,7 @@
 				"Swatches with magnets allow for direct color testing",
 				"Clear numbering enables instant color selection",
 				"Compatible with magnetic swatches",
-				"Unlimited possibilities for expanding the collection with additional display strips",
+				"Unlimited possibilities for expanding the collection with additional display bars",
 				"Clear and aesthetic color presentation"
 			],
 			"frame": [
@@ -249,7 +273,7 @@
 			"transparent": [
 				"Made from clear, transparent plastic",
 				"Natural and precise color reproduction",
-				"Can be connected to the IND frame display, IND cabinet display, and IND display bar",
+				"Can be connected to the IND frame display, IND cabinet display, and IND Display Bar",
 				"Can be placed directly on one stick or all ten fingers",
 				"Thanks to the U-shaped design and spring mechanism, the swatches stay securely attached to the sticks",
 				"Suitable for every finger shape"
@@ -261,11 +285,13 @@
 			]
 		},
 		"includes": {
+			"stickersDisplay": ["24 stickers: 12 numbers from the selected range, with two copies of each", "Display bar and sample tips not included"],
+			"stickersFrame": ["30 stickers: 15 numbers from the selected range, with two copies of each", "Frame, cabinet and sample tips not included"],
 			"title": "What's Included",
-			"nails": ["12 IND Nail Tips", "24 stickers with double numbering"],
-			"magnetic": ["10 IND Magnetic Nail Tips", "20 stickers with double numbering"],
+			"nails": ["12 IND Nail Tips"],
+			"magnetic": ["10 IND Magnetic Nail Tips"],
 			"display": [
-				"Plastic display strip with numbering and double-sided adhesive tape",
+				"Plastic display bar with numbering and double-sided adhesive tape",
 				"12 IND Nail Tips",
 				"24 stickers with double numbering"
 			],
@@ -277,7 +303,7 @@
 				"2x dowels (Ø 6 mm) and screws",
 				"Auxiliary plastic strip with 4 magnets"
 			],
-			"transparent": ["12 IND Transparent Nail Tips", "24 stickers with double numbering"],
+			"transparent": ["12 IND Transparent Nail Tips"],
 			"cabinet": [
 				"IND Cabinet Display (for freestanding or wall-mounted installation)",
 				"Installation aid",
@@ -1925,6 +1951,11 @@
 		"orderExpired": "This order attempt has expired. Please contact us to check its status before placing another order."
 	},
 	"checkout": {
+		"minimumFaqTitle": "Is there a minimum order value?",
+		"minimumPolicy": "The minimum product value after discounts is {{minimum}}, excluding shipping. This is based on the value calculated at checkout with the VAT applicable to the delivery, or after a confirmed VAT exemption.",
+		"minimumCartTitle": "Orders from {{minimum}}.",
+		"minimumEstimate": "You need {{remaining}} more.",
+		"minimumShortfall": "You need {{remaining}} more to reach the minimum order value of {{minimum}} (products after discounts and applicable VAT, excluding shipping). Please add to your cart to place your order.",
 		"country": "Delivery country",
 		"outsideEu": "Other non-EU country / special VAT territory",
 		"business": "Order as a business",
@@ -1933,6 +1964,8 @@
 		"vatId": "EU VAT ID with country prefix (optional, VIES verification)",
 		"importTaxes": "Store VAT: 0% (non-EU export). Local import VAT, customs duties or carrier fees may be charged on delivery.",
 		"netProducts": "Products excluding VAT",
+		"germanGrossProducts": "Products incl. 19% German VAT",
+		"grossSavings": "You save (incl. VAT)",
 		"savings": "You save (excl. VAT)",
 		"productVat": "VAT on products",
 		"grossShipping": "Shipping including VAT",
@@ -1940,13 +1973,18 @@
 		"calculating": "Calculating your order...",
 		"retry": "Recalculate",
 		"errors": {
+			"MINIMUM_ORDER": "The product value after discounts and applicable VAT is below the minimum of {{minimum}}. Shipping does not count towards the minimum. Please add to your cart.",
 			"VAT_INVALID": "The EU VAT ID could not be verified. Check the number and its delivery-country prefix, or contact us.",
 			"VAT_UNAVAILABLE": "VIES verification is temporarily unavailable. Please try again or contact us by email.",
 			"MANUAL_QUOTE": "This delivery requires an individual quote. Please contact us by email.",
 			"UK_MANUAL_QUOTE": "All orders to the United Kingdom, including Northern Ireland, are handled exclusively by email. Please contact us.",
 			"WEIGHT_LIMIT": "This order exceeds the 30 kg limit. Online ordering is unavailable. Please contact us directly by email for a shipping quote.",
 			"QUOTE_CHANGED": "The order amount or VAT rate has changed. Recalculate before confirming your order again.",
-			"QUOTE_UNAVAILABLE": "Your order could not be calculated. Please try again."
+			"QUOTE_UNAVAILABLE": "Your order could not be calculated. Please try again.",
+			"VARIANT_REQUIRED": "Choose numbering for each sticker item before continuing.",
+			"INVALID_VARIANT": "The selected numbering is invalid. Return to the cart and choose it again.",
+			"UNAVAILABLE_PRODUCT": "The product or selected numbering is currently unavailable. Please check your cart.",
+			"INVALID_CART": "The cart is invalid or the limit of 10,000 units per item has been exceeded. Please check your cart."
 		}
 	},
 	"validation": {

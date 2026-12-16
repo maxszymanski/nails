@@ -1,5 +1,13 @@
 export const pageSeo = {
 	de: {
+		stickersDisplay: {
+			title: 'Nummernaufkleber für IND-Kunststoffleiste',
+			description: '24 Aufkleber mit 12 Nummern in doppelter Ausführung für die IND-Kunststoffleiste. Passend zu IND Nägeln Natur und Transparent. 15 Nummernbereiche.',
+		},
+		stickersFrame: {
+			title: 'Nummernaufkleber für IND-Rahmen und Schrank',
+			description: '30 Aufkleber mit 15 Nummern in doppelter Ausführung für IND-Rahmen- und Schrankdisplays mit magnetischen Mustertips. 20 Nummernbereiche.',
+		},
 		complaintForm: {
 			title: 'Reklamationsformular',
 			description: 'Formular für eine Produktreklamation bei Iwon Nail Display. Kontaktdaten, betroffenes Produkt, Problembeschreibung und bevorzugte Lösung.',
@@ -46,7 +54,7 @@ export const pageSeo = {
 		},
 		magnetic: {
 			title: 'IND Magnetische Mustertips',
-			description: 'Magnetische IND Mustertips für die Farbauswahl direkt am Finger. Kombinierbar mit IND Rahmen-, Schrankdisplays und Displayleisten. Mindestbestellmenge: 10 Stück.',
+			description: 'Magnetische IND Mustertips für die Farbauswahl direkt am Finger. Kombinierbar mit IND Rahmen-, Schrankdisplays und Displayleisten.',
 		},
 		transparent: {
 			title: 'IND Transparente Mustertips',
@@ -66,6 +74,14 @@ export const pageSeo = {
 		},
 	},
 	en: {
+		stickersDisplay: {
+			title: 'Number Stickers for the IND Display Bar',
+			description: '24 stickers with 12 paired numbers for the plastic IND Display Bar. Compatible with natural and transparent IND nail tips. 15 numbering ranges.',
+		},
+		stickersFrame: {
+			title: 'Number Stickers for IND Frames & Cabinets',
+			description: '30 stickers with 15 paired numbers for IND frame and cabinet displays with magnetic nail tips. Choose from 20 numbering ranges.',
+		},
 		complaintForm: {
 			title: 'Complaint Form',
 			description: 'Product complaint form for Iwon Nail Display, with contact details, the affected product, problem description and preferred solution.',
@@ -108,15 +124,15 @@ export const pageSeo = {
 		},
 		nails: {
 			title: 'IND Try-On Nail Colour Sample Tips',
-			description: 'Try nail colours and designs directly on the finger with removable IND sample tips. Pair them with an IND display bar to organise your salon colour collection.',
+			description: 'Try nail colours and designs directly on the finger with removable IND sample tips. Pair them with an IND Display Bar to organise your salon colour collection.',
 		},
 		magnetic: {
 			title: 'IND Magnetic Nail Colour Sample Tips',
-			description: 'Removable magnetic IND sample tips for trying colours on the finger. Compatible with IND frame displays, cabinets and display bars. Minimum order: 10 pieces.',
+			description: 'Removable magnetic IND sample tips for trying colours on the finger. Compatible with IND frame displays, cabinets and display bars.',
 		},
 		transparent: {
 			title: 'IND Transparent Nail Colour Sample Tips',
-			description: 'Present nail colours and designs with transparent, removable IND sample tips. Try them directly on the finger and combine them with an IND display bar.',
+			description: 'Present nail colours and designs with transparent, removable IND sample tips. Try them directly on the finger and combine them with an IND Display Bar.',
 		},
 		frame: {
 			title: 'IND Frame Display for Nail Colours',
@@ -127,11 +143,19 @@ export const pageSeo = {
 			description: 'Combine nail colour presentation with practical storage in the IND Cabinet Display. Includes interior shelves and can stand on a counter or mount on a wall.',
 		},
 		display: {
-			title: 'IND Nail Colour Display Bar',
+			title: 'IND Display Bar for Nail Colours',
 			description: 'Organise nail colour samples with the IND Display Bar and removable tips. Double-sided adhesive tape allows mounting on suitable salon shelving.',
 		},
 	},
 	pl: {
+		stickersDisplay: {
+			title: 'Naklejki z numerami do listwy IND',
+			description: '24 naklejki z 12 numerami w parach do plastikowej listwy IND. Pasują do naturalnych i transparentnych wzorników paznokci. 15 zakresów numeracji.',
+		},
+		stickersFrame: {
+			title: 'Naklejki z numerami do ramki i szafki IND',
+			description: '30 naklejek z 15 numerami w parach do ramki i szafki IND z magnetycznymi wzornikami paznokci. 20 zakresów numeracji.',
+		},
 		complaintForm: {
 			title: 'Formularz reklamacyjny',
 			description: 'Formularz reklamacji produktu Iwon Nail Display: dane kontaktowe, wybrany produkt, opis problemu i preferowane rozwiązanie.',
@@ -178,7 +202,7 @@ export const pageSeo = {
 		},
 		magnetic: {
 			title: 'IND Magnetyczne tipsy wzornikowe',
-			description: 'Magnetyczne wzorniki IND do przymierzania kolorów na palcu. Pasują do ramek, szafek i listew ekspozycyjnych IND. Minimalne zamówienie: 10 sztuk.',
+			description: 'Magnetyczne wzorniki IND do przymierzania kolorów na palcu. Pasują do ramek, szafek i listew ekspozycyjnych IND.',
 		},
 		transparent: {
 			title: 'IND Transparentne tipsy wzornikowe',

@@ -12,6 +12,8 @@ async function FooterNav({ lng }: { lng: string }) {
 		{ name: t('products.products.transparent'), href: `transparente-nagel` },
 		{ name: t('products.products.frame'), href: `rahmendisplay` },
 		{ name: t('products.products.cabinet'), href: `vitrinenauslage` },
+		{ name: t('products.products.stickersDisplay'), href: `aufkleber-kunststoffleiste` },
+		{ name: t('products.products.stickersFrame'), href: `aufkleber-rahmen-schrankdisplay` },
 	]
 
 	const company = [

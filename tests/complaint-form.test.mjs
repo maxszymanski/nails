@@ -42,8 +42,8 @@ for (const lng of ['de', 'en', 'pl']) {
 	const t = key => key.split('.').reduce((copy, part) => copy[part], translations)
 	const schema = createComplaintFormSchema(t)
 
-	test('complaint form accepts all six products, four problems and three solutions in ' + lng, () => {
-		assert.equal(products.length, 6)
+	test('complaint form accepts all eight catalog products, four problems and three solutions in ' + lng, () => {
+		assert.equal(products.length, 8)
 		assert.equal(COMPLAINT_PROBLEMS.length, 4)
 		assert.equal(COMPLAINT_RESOLUTIONS.length, 3)
 		for (const product of products) for (const problem of COMPLAINT_PROBLEMS) for (const resolution of COMPLAINT_RESOLUTIONS) {

@@ -59,7 +59,7 @@ function order() {
 	}
 }
 
-function harness({ env = environment, mode, fetch = async () => { throw new Error('Unexpected network access') } } = {}) {
+function harness({ env = environment, mode, overrides = {}, fetch = async () => { throw new Error('Unexpected network access') } } = {}) {
 	const calls = []
 	const deliveries = new Map()
 	let firstCall = true
@@ -82,8 +82,8 @@ function harness({ env = environment, mode, fetch = async () => { throw new Erro
 			},
 		}
 	}
-	const route = loadModule('app/api/order/route.ts', { resend: { Resend } }, env, { fetch })
-	const quoteRoute = loadModule('app/api/order/quote/route.ts', {}, env, { fetch })
+	const route = loadModule('app/api/order/route.ts', { ...overrides, resend: { Resend } }, env, { fetch })
+	const quoteRoute = loadModule('app/api/order/quote/route.ts', overrides, env, { fetch })
 	return {
 		calls, deliveries,
 		quote: async body => quoteRoute.POST(new Request('http://localhost/api/order/quote', {
@@ -95,6 +95,91 @@ function harness({ env = environment, mode, fetch = async () => { throw new Erro
 		})),
 	}
 }
+
+for (const lng of ['de', 'pl', 'en']) {
+	test(`new nail-tip prices reach quotes, both emails and the amount to pay (${lng})`, async () => {
+		const api = harness()
+		const body = order()
+		body.lng = lng
+		body.cart.items = [{ id: 0, quantity: 1 }, { id: 1, quantity: 1 }, { id: 2, quantity: 1 }]
+		body.expectedTotalCents = 2116
+		const response = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
+		assert.equal(response.status, 200)
+		const { quote } = await response.json()
+		assert.equal(quote.subtotalCents, 1366)
+		assert.equal(quote.productVatCents, 260)
+		assert.equal(quote.discountCents, 585)
+		assert.equal(quote.totalWeightGrams, 95)
+		assert.equal(quote.totalCents, 2116)
+		const accepted = await api.post(body)
+		assert.equal(accepted.status, 200)
+		assert.equal((await accepted.json()).totalWithShipping, 21.16)
+		for (const [index, email] of api.calls[0].emails.entries()) {
+			const language = index === 0 ? 'de' : lng
+			for (const cents of [357, 652, 2116]) {
+				assert.ok(email.html.includes(new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(cents / 100)))
+			}
+		}
+	})
+
+	test(`mixed sticker orders keep numbering without SKUs in both emails (${lng})`, async () => {
+		const body = order()
+		body.lng = lng
+		body.cart.items = [
+			{ id: 0, quantity: 1 }, { id: 6, quantity: 2, variantId: 'a01-a12' },
+			{ id: 6, quantity: 3, variantId: 'b01-b12' }, { id: 7, quantity: 1, variantId: 'd16-d30' },
+		]
+		const { calculateQuote } = loadModule('src/lib/checkout.ts')
+		const quote = calculateQuote(body.cart, 'DE')
+		body.expectedTotalCents = quote.totalCents
+		assert.equal(quote.totalCents, 2485)
+		assert.equal(quote.totalWeightGrams, 60)
+		const api = harness()
+		const preview = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
+		assert.equal(preview.status, 200)
+		assert.equal((await preview.json()).quote.totalCents, 2485)
+		assert.equal((await api.post(body)).status, 200)
+		assert.equal(api.calls.length, 1)
+		for (const message of api.calls[0].emails) {
+			for (const value of ['A01–A12', 'B01–B12', 'D16–D30']) {
+				assert.ok(message.html.includes(value), value)
+			}
+			assert.ok(!message.html.includes('SKU:'))
+			assert.ok(!message.html.includes('ind-stickers-'))
+		}
+		const german = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/de/translations.json'), 'utf8'))
+		assert.ok(api.calls[0].emails.find(message => message.to === environment.ORDER_OWNER_EMAIL).html.includes(german.products.numbering.label))
+	})
+}
+
+for (const [id, oldTotal] of [[0, 1090], [1, 1490], [2, 1090]]) {
+	test(`an old cart total for updated product ${id} is requoted without sending email`, async () => {
+		const api = harness()
+		const body = order()
+		body.cart.items = [{ id, quantity: 1 }]
+		body.expectedTotalCents = oldTotal
+		const response = await api.post(body)
+		assert.equal(response.status, 409)
+		assert.equal((await response.json()).code, 'QUOTE_CHANGED')
+		assert.equal(api.calls.length, 0)
+	})
+}
+
+for (const items of [
+	[{ id: 6, quantity: 1 }],
+	[{ id: 6, variantId: 'a01-a15', quantity: 1 }],
+	[{ id: 7, variantId: 's01-s12', quantity: 1 }],
+	[{ id: 0, variantId: 'a01-a12', quantity: 1 }],
+	[{ id: 6, variantId: 'a01-a12', quantity: 1 }, { id: 6, variantId: 'a01-a12', quantity: 2 }],
+	[{ id: 6, variantId: 'a01-a12', quantity: 1, sku: 'fake' }],
+]) test(`quote and order reject invalid sticker lines without sending: ${JSON.stringify(items)}`, async () => {
+	const body = order()
+	body.cart.items = items
+	const api = harness()
+	assert.ok((await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })).status >= 400)
+	assert.ok((await api.post(body)).status >= 400)
+	assert.equal(api.calls.length, 0)
+})
 
 const invalidCases = {
 	'empty cart': body => { body.cart.items = [] },
@@ -159,9 +244,9 @@ test('rejects an invalid PayPal recipient before sending email', async () => {
 })
 
 for (const [lng, country, rate, amount, button] of [
-	['pl', 'PL', 23, '18.19', 'Zapłać przez PayPal'],
-	['de', 'DE', 19, '10.90', 'Mit PayPal bezahlen'],
-	['en', 'DE', 19, '10.90', 'Pay with PayPal'],
+	['pl', 'PL', 23, '29.55', 'Zapłać przez PayPal'],
+	['de', 'DE', 19, '21.90', 'Mit PayPal bezahlen'],
+	['en', 'DE', 19, '21.90', 'Pay with PayPal'],
 ]) {
 	test(`PayPal link in ${lng} includes recipient, server total, EUR and order number`, async () => {
 		const recipient = 'payments+shop@example.invalid'
@@ -169,7 +254,7 @@ for (const [lng, country, rate, amount, button] of [
 		const body = order()
 		body.lng = lng
 		body.customer.country = country
-		body.cart.items = [{ id: 0, quantity: 1 }]
+		body.cart.items = [{ id: 0, quantity: 4 }]
 		body.expectedVatRate = rate
 		body.expectedTotalCents = Math.round(Number(amount) * 100)
 		const response = await api.post(body)
@@ -195,10 +280,10 @@ for (const [lng, country, rate, amount, button] of [
 
 for (const [items, expected] of [
 	[[{ id: 4, quantity: 1 }], 59.50],
-	[[{ id: 0, quantity: 3 }], 22.90],
-	[[{ id: 1, quantity: 10 }, { id: 0, quantity: 2 }, { id: 2, quantity: 2 }], 124.00],
-	[[{ id: 1, quantity: 10 }, { id: 5, quantity: 2 }], 124.82],
-	[[{ id: 1, quantity: 5 }, { id: 5, quantity: 6 }, { id: 0, quantity: 3 }], 142.46],
+	[[{ id: 0, quantity: 4 }], 21.90],
+	[[{ id: 1, quantity: 10 }, { id: 0, quantity: 2 }, { id: 2, quantity: 2 }], 94.60],
+	[[{ id: 1, quantity: 10 }, { id: 5, quantity: 2 }], 102.42],
+	[[{ id: 1, quantity: 5 }, { id: 5, quantity: 6 }, { id: 0, quantity: 3 }], 126.01],
 ]) {
 	test(`calculates catalog total ${expected} EUR in cents`, async () => {
 		const api = harness()
@@ -243,7 +328,7 @@ for (const [lng, ownerLabel] of [['pl', 'Właściciel'], ['de', 'Inhaber'], ['en
 		for (const [index, email] of api.calls[0].emails.entries()) {
 			for (const value of [
 				`${index === 0 ? 'Inhaber' : ownerLabel}: Tomasz Ptaszynski`, 'Grillparzerstr. 12', '40699 Erkrath',
-				'href="tel:+491773500405"', 'href="https://iwonnaildisplay.de/"',
+				'href="tel:+491773500405"', 'href="https://www.iwonnaildisplay.de/"',
 				'href="mailto:Iwon@iwonnaildisplay.de"', 'DE238234451', '147/5193/3161',
 			]) assert.ok(email.html.includes(value), value)
 		}
@@ -254,7 +339,8 @@ for (const lng of ['pl', 'en', 'de']) {
 	test(`owner order email stays fully German for ${lng} checkout without changing customer language`, async () => {
 		const api = harness()
 		const body = order()
-		const { products } = loadModule('src/data/products.ts')
+		const { products: catalog } = loadModule('src/data/products.ts')
+		const products = catalog.filter(product => !product.variants)
 		const { calculateQuote } = loadModule('src/lib/checkout.ts')
 		body.lng = lng
 		body.cart.items = products.map(product => ({ id: product.id, quantity: 1 }))
@@ -284,7 +370,7 @@ for (const lng of ['pl', 'en', 'de']) {
 		assert.ok(owner.html.includes(german.checkout.savings))
 		assert.ok(customer.html.includes(localized.checkout.savings))
 		for (const [email, copy, lng] of [[owner, german, 'de'], [customer, localized, body.lng]]) {
-			for (const cents of [504, 840, 4000, 5000, 1043]) {
+			for (const cents of [357, 652, 4000, 5000, 1043]) {
 				const money = new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' }).format(cents / 100)
 				assert.ok(email.html.includes(`${copy.products.salePrice}: ${money}</span>`))
 			}
@@ -354,14 +440,14 @@ test('browser retry identity survives remounts and persists no customer details'
 })
 
 for (const [country, rate, productVat, shippingVat, total] of [
-	['DE', 19, 96, 78, 1090],
-	['PL', 23, 116, 224, 1819],
-	['FI', 25.5, 129, 244, 1832],
-	['EE', 24, 121, 232, 1824],
-	['RO', 21, 106, 208, 1809],
-	['SK', 23, 116, 224, 1819],
-	['AE', 0, 0, 0, 2803],
-	['QA', 0, 0, 0, 2803],
+	['DE', 19, 68, 78, 915],
+	['PL', 23, 82, 224, 1638],
+	['FI', 25.5, 91, 244, 1647],
+	['EE', 24, 86, 232, 1642],
+	['RO', 21, 75, 208, 1631],
+	['SK', 23, 82, 224, 1638],
+	['AE', 0, 0, 0, 2656],
+	['QA', 0, 0, 0, 2656],
 ]) {
 	test(`quotes and orders use ${rate}% VAT for ${country} and final delivery prices`, async () => {
 		const api = harness()
@@ -378,8 +464,10 @@ for (const [country, rate, productVat, shippingVat, total] of [
 		assert.equal(quote.vatCents, productVat + shippingVat)
 		assert.equal(quote.shippingCents, country === 'DE' ? 490 : ['AE', 'QA'].includes(country) ? 2299 : 1199)
 		assert.equal(quote.totalCents, total)
-		assert.equal((await api.post(body)).status, 200)
-		for (const mail of api.calls[0].emails) assert.ok(mail.html.includes(`(${rate}%)`))
+		const rejected = await api.post(body)
+		assert.equal(rejected.status, 422)
+		assert.equal((await rejected.json()).code, 'MINIMUM_ORDER')
+		assert.equal(api.calls.length, 0)
 	})
 }
 
@@ -390,9 +478,9 @@ for (const [country, shipping] of [
 	test(`does not use EU VIES for export orders to ${country}`, async () => {
 		const api = harness()
 		const body = order()
-		body.cart.items = [{ id: 0, quantity: 1 }]
+		body.cart.items = [{ id: 0, quantity: 5 }]
 		Object.assign(body.customer, { country, isBusiness: true, companyName: 'Test company', vatId: `${country}123456` })
-		Object.assign(body, { expectedTotalCents: 504 + shipping, expectedVatRate: 0 })
+		Object.assign(body, { expectedTotalCents: 1785 + shipping, expectedVatRate: 0 })
 		assert.equal((await api.post(body)).status, 200)
 	})
 }
@@ -420,6 +508,21 @@ test('recalculates mixed cart weight after quantity changes and removal', () => 
 	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 1279)
 })
 
+for (const id of [6, 7]) {
+	test(`sticker ${id} cannot be ordered without numbering`, async () => {
+		const api = harness()
+		const body = order()
+		body.cart.items = [{ id, quantity: 1 }]
+		const quote = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
+		assert.equal(quote.status, 422)
+		assert.equal((await quote.json()).code, 'VARIANT_REQUIRED')
+		const response = await api.post(body)
+		assert.equal(response.status, 422)
+		assert.equal((await response.json()).code, 'VARIANT_REQUIRED')
+		assert.equal(api.calls.length, 0)
+	})
+}
+
 test('quote API accepts orders between 2 and 20 kg without adding weight to customer emails', async () => {
 	const api = harness()
 	const body = order()
@@ -437,7 +540,7 @@ for (const lng of ['pl', 'de', 'en']) {
 	test(`only owner emails show server-calculated product weight for ${lng} orders`, async () => {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts')
 		for (const [items, weight] of [
-			[[{ id: 0, quantity: 1 }], '30 g (0,03 kg)'],
+			[[{ id: 0, quantity: 4 }], '120 g (0,12 kg)'],
 			[[{ id: 4, quantity: 1 }], '2181 g (2,181 kg)'],
 			[[{ id: 4, quantity: 2 }, { id: 1, quantity: 3 }, { id: 5, quantity: 1 }], '4576 g (4,576 kg)'],
 		]) {
@@ -460,7 +563,7 @@ for (const lng of ['pl', 'de', 'en']) {
 test('German free shipping threshold uses gross products, including exactly 50 EUR', () => {
 	for (const [price, gross, shipping] of [[42.01, 4999, 490], [42.02, 5000, 0], [43, 5117, 0]]) {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', {
-			'@/src/data/products': { products: [{ id: 0, price, weightGrams: 30 }] },
+			'@/src/data/products': { products: [{ id: 0, price, weightGrams: 30, inStock: true }] },
 		})
 		const result = calculateQuote({ items: [{ id: 0, quantity: 1 }] }, 'DE')
 		assert.equal(result.totalCents, gross + shipping)
@@ -471,7 +574,7 @@ test('German free shipping threshold uses gross products, including exactly 50 E
 test('discounts apply before the German free shipping threshold and preserve cent boundaries', () => {
 	for (const [price, gross, shipping] of [[84.02, 4999, 490], [84.04, 5000, 0]]) {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', {
-			'@/src/data/products': { products: [{ id: 0, price, discount: 50, weightGrams: 30 }] },
+			'@/src/data/products': { products: [{ id: 0, price, discount: 50, weightGrams: 30, inStock: true }] },
 		})
 		const quote = calculateQuote({ items: [{ id: 0, quantity: 1 }] }, 'DE')
 		assert.equal(quote.subtotalCents + quote.productVatCents, gross)
@@ -516,7 +619,7 @@ for (const [countries, prices] of [
 	test(`shipping weight boundaries and final prices for ${countries.join(', ')}`, () => {
 		for (const [weightGrams, band] of [[1, 0], [1999, 0], [2000, 0], [2001, 1], [4999, 1], [5000, 1], [5001, 2], [9999, 2], [10000, 2], [10001, 3], [19999, 3], [20000, 3], [20001, 4], [29999, 4], [30000, 4]]) {
 			const { calculateQuote } = loadModule('src/lib/checkout.ts', {
-				'@/src/data/products': { products: [{ id: 0, price: 10, weightGrams }] },
+				'@/src/data/products': { products: [{ id: 0, price: 10, weightGrams, inStock: true }] },
 			})
 			for (const country of countries) {
 				for (const vatExempt of [false, true]) {
@@ -529,7 +632,7 @@ for (const [countries, prices] of [
 	})
 }
 
-test('cart blocks the form above 30 kg and unlocks when quantities decrease', () => {
+test('cart blocks the form below the minimum or above 30 kg and updates its progress', () => {
 	const React = require('react')
 	const { renderToStaticMarkup } = require('react-dom/server')
 	let quantity = 1001
@@ -542,7 +645,7 @@ test('cart blocks the form above 30 kg and unlocks when quantities decrease', ()
 		'../stores/CartStore': { useCartStore: selector => selector({ items: [{ id: 0, quantity }] }) },
 		'./Modal': { __esModule: true, default: ({ children }) => React.createElement('div', null, children) },
 		'./Button': { __esModule: true, default: ({ children, restClass, variant, ...props }) => {
-			if (children === 'cart.quote') continueButton = props
+			if (children === 'cart.quote') continueButton = { ...props, restClass }
 			return React.createElement('button', { ...props, className: restClass, 'data-variant': variant }, children)
 		} },
 		'./CartProduct': { __esModule: true, default: () => null },
@@ -550,20 +653,32 @@ test('cart blocks the form above 30 kg and unlocks when quantities decrease', ()
 		'./LogoLink': { __esModule: true, default: () => null },
 		'./CompatibleProducts': { __esModule: true, default: () => null },
 	})
-	for (const [count, blocked] of [[1001, true], [1000, false], [999, false], [1001, true]]) {
+	for (const [count, blocked] of [[1001, true], [1000, false], [999, false], [1001, true], [3, false], [4, false], [1, false]]) {
 		quantity = count
 		const html = renderToStaticMarkup(React.createElement(CartModal))
-		assert.equal(continueButton.disabled, blocked)
-		assert.equal(Boolean(continueButton['aria-describedby']), blocked)
+		const belowMinimum = count * 425 < 1500
+		assert.equal(continueButton.disabled, blocked || belowMinimum)
+		assert.ok(continueButton.restClass.includes('disabled:bg-grayscale-200'))
+		assert.ok(continueButton.restClass.includes('disabled:hover:bg-grayscale-200'))
+		assert.ok(continueButton.restClass.includes('disabled:cursor-not-allowed'))
+		assert.equal(Boolean(continueButton['aria-describedby']), blocked || belowMinimum)
 		assert.equal(html.includes('checkout.errors.WEIGHT_LIMIT'), blocked)
 		assert.equal(html.includes('mailto:Iwon@iwonnaildisplay.de'), blocked)
+		assert.equal(html.includes('checkout.minimumPolicy'), false)
+		assert.equal(html.includes('checkout.minimumCartTitle'), belowMinimum)
+		assert.equal(html.includes('checkout.minimumEstimate'), belowMinimum)
+		assert.equal(html.includes('role="progressbar"'), belowMinimum)
+		if (belowMinimum) {
+			assert.ok(html.includes(`aria-valuenow="${count * 425}"`))
+			assert.ok(html.includes('aria-valuemax="1500"'))
+		}
 	}
 })
 
 test('all destinations including Germany accept exactly 30 kg and block heavier orders', () => {
 	for (const weightGrams of [20000, 20001, 30000, 30001, 31500, 31501]) {
 		const { calculateQuote, VAT_RATES } = loadModule('src/lib/checkout.ts', {
-			'@/src/data/products': { products: [{ id: 0, price: 100, weightGrams }] },
+			'@/src/data/products': { products: [{ id: 0, price: 100, weightGrams, inStock: true }] },
 		})
 		for (const country of Object.keys(VAT_RATES)) {
 			const quote = () => calculateQuote({ items: [{ id: 0, quantity: 1 }] }, country)
@@ -628,7 +743,7 @@ test('old delivery prices cannot be submitted after a shipping price change', as
 for (const price of [0, 0.01, -1]) {
 	test(`rejects catalog subtotal ${price} before delivery or VAT`, () => {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', {
-			'@/src/data/products': { products: [{ id: 0, price, weightGrams: 30 }] },
+			'@/src/data/products': { products: [{ id: 0, price, weightGrams: 30, inStock: true }] },
 		})
 		assert.throws(() => calculateQuote({ items: [{ id: 0, quantity: 1 }] }, 'DE'), /INVALID_CART/)
 	})
@@ -819,6 +934,95 @@ test('accepts alphanumeric EU postcodes', async () => {
 })
 
 // Independent expectations for the agreed checkout configuration, not a tax-law audit.
+for (const cents of [1499, 1500, 1501]) {
+	test(`minimum order boundary ${cents} cents excludes delivery and uses discounted prices`, async () => {
+		const product = { id: 0, name: 'nails', price: cents * 2 / 100, discount: 50, weightGrams: 30, inStock: true }
+		const overrides = { '@/src/data/products': { products: [product] } }
+		const { calculateQuote, getMinimumOrderShortfall, MINIMUM_ORDER_CENTS } = loadModule('src/lib/checkout.ts', overrides)
+		assert.equal(MINIMUM_ORDER_CENTS, 1500)
+		const body = order()
+		body.customer.country = 'QA'
+		body.cart.items = [{ id: 0, quantity: 1 }]
+		const quote = calculateQuote(body.cart, 'QA')
+		assert.equal(quote.subtotalCents, cents)
+		assert.equal(quote.discountCents, cents)
+		assert.equal(quote.shippingCents, 2299)
+		assert.equal(getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents), Math.max(0, 1500 - cents))
+		Object.assign(body, { expectedTotalCents: quote.totalCents, expectedVatRate: 0 })
+		const api = harness({ overrides })
+		const preview = await api.quote({ cart: body.cart, delivery: { country: 'QA', isBusiness: false, vatId: '' } })
+		assert.equal(preview.status, 200)
+		const response = await api.post(body)
+		assert.equal(response.status, cents < 1500 ? 422 : 200)
+		if (cents < 1500) assert.equal((await response.json()).code, 'MINIMUM_ORDER')
+		assert.equal(api.calls.length, cents < 1500 ? 0 : 1)
+		if (cents < 1500) {
+			const unconfigured = harness({ overrides, env: {} })
+			assert.equal((await (await unconfigured.post(body)).json()).code, 'MINIMUM_ORDER')
+		}
+	})
+}
+
+test('minimum follows destination VAT and verified exemption, not German reference gross', async () => {
+	const api = harness({ fetch: async (url, options) => Response.json({ ...JSON.parse(options.body), valid: true }) })
+	const body = order()
+	body.cart.items = [{ id: 0, quantity: 1 }, { id: 1, quantity: 1 }, { id: 2, quantity: 1 }]
+	for (const [country, exempt, gross, allowed] of [['DE', false, 1626, true], ['PL', false, 1680, true], ['PL', true, 1366, false], ['QA', false, 1366, false]]) {
+		const delivery = { country, isBusiness: exempt, vatId: exempt ? 'PL1234567890' : '' }
+		Object.assign(body.customer, delivery, { companyName: exempt ? 'Test company' : '' })
+		const preview = await api.quote({ cart: body.cart, delivery })
+		assert.equal(preview.status, 200)
+		const { quote } = await preview.json()
+		assert.equal(quote.subtotalCents + quote.productVatCents, gross)
+		Object.assign(body, { orderId: randomUUID(), expectedTotalCents: quote.totalCents, expectedVatRate: quote.vatRate })
+		const before = api.calls.length
+		const response = await api.post(body)
+		assert.equal(response.status, allowed ? 200 : 422)
+		if (!allowed) assert.equal((await response.json()).code, 'MINIMUM_ORDER')
+		assert.equal(api.calls.length - before, allowed ? 1 : 0)
+	}
+})
+
+test('German unit VAT rounding preserves the 14.99, 15.00 and 15.01 boundaries', async () => {
+	for (const extraCents of [0, 1, 2]) {
+		const overrides = { '@/src/data/products': { products: [
+			{ id: 0, name: 'nails', price: 12.60, weightGrams: 30, inStock: true },
+			{ id: 1, name: 'magnetic', price: 0.01, weightGrams: 1, inStock: true },
+		] } }
+		const api = harness({ overrides })
+		const body = order()
+		body.cart.items = [{ id: 0, quantity: 1 }, ...(extraCents ? [{ id: 1, quantity: extraCents }] : [])]
+		const { calculateQuote } = loadModule('src/lib/checkout.ts', overrides)
+		const quote = calculateQuote(body.cart, 'DE')
+		assert.equal(quote.subtotalCents + quote.productVatCents, 1499 + extraCents)
+		body.expectedTotalCents = quote.totalCents
+		const response = await api.post(body)
+		assert.equal(response.status, extraCents ? 200 : 422)
+		assert.equal(api.calls.length, extraCents ? 1 : 0)
+	}
+})
+
+test('minimum recalculates after changing quantities, removing products and returning to a saved cart', async () => {
+	const api = harness()
+	const body = order()
+	const { calculateQuote, getMinimumOrderShortfall } = loadModule('src/lib/checkout.ts')
+	for (const quantity of [5, 6, 7, 5, 6]) {
+		body.orderId = randomUUID()
+		body.cart.items = [{ id: 6, variantId: 'a01-a12', quantity }]
+		const quote = calculateQuote(body.cart, 'DE')
+		assert.equal(getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents), quantity < 6 ? 250 : 0)
+		Object.assign(body, { expectedTotalCents: quote.totalCents, expectedVatRate: quote.vatRate })
+		assert.equal((await api.post(body)).status, quantity < 6 ? 422 : 200)
+	}
+	for (const withNails of [true, false]) {
+		body.orderId = randomUUID()
+		body.cart.items = [{ id: 6, variantId: 'a01-a12', quantity: 5 }, ...(withNails ? [{ id: 0, quantity: 1 }] : [])]
+		body.expectedTotalCents = calculateQuote(body.cart, 'DE').totalCents
+		assert.equal((await api.post(body)).status, withNails ? 200 : 422)
+	}
+	assert.equal(api.calls.length, 4)
+})
+
 const auditDestinations = [
 	...Object.entries({ AT: 20, BE: 21, BG: 20, CY: 19, CZ: 21, DK: 25, EE: 24, GR: 24, ES: 21, FI: 25.5, FR: 20, HR: 25, HU: 27, IE: 23, IT: 22, LT: 21, LU: 17, LV: 21, MT: 18, NL: 21, PL: 23, PT: 23, RO: 21, SE: 25, SI: 22, SK: 23 })
 		.map(([country, rate]) => [country, rate, [1199, 2049, 2549, 3149, 4849], true]),
@@ -852,7 +1056,7 @@ for (const [country, standardRate, prices, viesEligible] of auditDestinations) {
 			return Response.json({ ...data, valid: true })
 		} })
 		for (const [items, subtotalCents, totalWeightGrams, band] of [
-			[[{ id: 0, quantity: 1 }], 504, 30, 0],
+			[[{ id: 0, quantity: 1 }], 357, 30, 0],
 			[[{ id: 3, quantity: 2 }, { id: 5, quantity: 2 }], 10086, 1998, 0],
 			[[{ id: 4, quantity: 1 }], 5000, 2181, 1],
 			[[{ id: 4, quantity: 3 }], 15000, 6543, 2],
@@ -862,13 +1066,13 @@ for (const [country, standardRate, prices, viesEligible] of auditDestinations) {
 			for (const mode of ['private', 'business', 'businessVatId']) {
 				const vatRate = mode === 'businessVatId' && viesEligible ? 0 : standardRate
 				const productVatCents = country === 'DE'
-					? items.reduce((sum, item) => sum + [96, 160, 96, 760, 950, 198][item.id] * item.quantity, 0)
+					? items.reduce((sum, item) => sum + [68, 124, 68, 760, 950, 198][item.id] * item.quantity, 0)
 					: roundFraction(subtotalCents * (vatRate * 10), 1000)
 				const shippingCents = country === 'DE' ? (subtotalCents + productVatCents >= 5000 ? 0 : 490) : prices[band]
 				const shippingVatCents = shippingCents - roundFraction(shippingCents * 1000, 1000 + vatRate * 10)
 				const expected = {
 					totalWeightGrams, subtotalCents, productVatCents, shippingCents, shippingVatCents,
-					discountCents: items.reduce((sum, item) => sum + [720, 1200, 720, 7999, 9999, 1490][item.id] * item.quantity, 0) - subtotalCents,
+					discountCents: items.reduce((sum, item) => sum + [510, 931, 510, 7999, 9999, 1490][item.id] * item.quantity, 0) - subtotalCents,
 					vatCents: productVatCents + shippingVatCents, vatRate,
 					totalCents: subtotalCents + productVatCents + shippingCents,
 				}
@@ -881,6 +1085,12 @@ for (const [country, standardRate, prices, viesEligible] of auditDestinations) {
 				assert.equal(response.status, 200, `${mode}, ${totalWeightGrams} g`)
 				assert.deepEqual((await response.json()).quote, expected)
 				const accepted = await api.post(body)
+				if (subtotalCents + productVatCents < 1500) {
+					assert.equal(accepted.status, 422)
+					assert.equal((await accepted.json()).code, 'MINIMUM_ORDER')
+					assert.equal(api.calls.length, 0)
+					continue
+				}
 				assert.equal(accepted.status, 200)
 				assert.equal((await accepted.json()).totalWithShipping, expected.totalCents / 100)
 				const emails = api.calls.at(-1).emails
