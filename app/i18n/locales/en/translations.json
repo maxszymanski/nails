@@ -272,7 +272,7 @@
 			"frame": [
 				"IND Frame Display (for freestanding or wall-mounted installation)",
 				"Installation aid",
-				"30 magnetic nails (natural color)",
+				"30 magnetic nail tips (natural color)",
 				"60 stickers with double numbering",
 				"2x dowels (Ø 6 mm) and screws",
 				"Auxiliary plastic strip with 4 magnets"
@@ -281,7 +281,7 @@
 			"cabinet": [
 				"IND Cabinet Display (for freestanding or wall-mounted installation)",
 				"Installation aid",
-				"30 magnetic nails (natural color)",
+				"30 magnetic nail tips (natural color)",
 				"60 stickers with double numbering",
 				"Plastic aid with 4 magnets",
 				"2x dowels (Ø 6 mm) and screws",
@@ -296,14 +296,14 @@
 			"frame": [
 				"IND Frame Display: 305 mm x 252 mm x 17 mm ( L x W x D)",
 				"Auxiliary strip: 148 mm x 40 mm x 5 mm ( L x W x D)",
-				"IND Magnetic Nail: 48 mm x 10 mm x 10 mm ( L x W x H), Base: 25mm",
+				"IND Magnetic Nail Tip: 48 mm x 10 mm x 10 mm ( L x W x H), Base: 25mm",
 				"Hole spacing mounting: 215 mm"
 			],
 			"transparent": ["48 mm x 10 mm x 10 mm ( L x W x H), Base: 25mm"],
 			"cabinet": [
 				"IND Frame Display: 305 mm x 252 mm x 17 mm ( L x W x D)",
 				"Auxiliary strip: 148 mm x 40 mm x 5 mm ( L x W x D)",
-				"IND Magnetic Nail: 48 mm x 10 mm x 10 mm ( L x W x H), Base: 25mm",
+				"IND Magnetic Nail Tip: 48 mm x 10 mm x 10 mm ( L x W x H), Base: 25mm",
 				"Hole spacing mounting: 215 mm"
 			]
 		},
@@ -1859,12 +1859,12 @@
 	},
 	"faqItems": [
 		{
-			"title": "Can the magnetic nails be reused?",
-			"answer": "The magnetic nails can be reused; however, this is not recommended. Additional nails can be ordered at any time. Please feel free to contact us!"
+			"title": "Can the magnetic nail tips be reused?",
+			"answer": "The magnetic nail tips can be reused; however, this is not recommended. Additional nail tips can be ordered at any time. Please feel free to contact us!"
 		},
 		{
-			"title": "What should I pay particular attention to when using the magnetic nails?",
-			"answer": "The magnetic nails are made of durable material. However, please note that improper use may result in injury."
+			"title": "What should I pay particular attention to when using the magnetic nail tips?",
+			"answer": "The magnetic nail tips are made of durable material. However, please note that improper use may result in injury."
 		},
 		{
 			"title": "Is it possible to order a free sample?",
@@ -1884,7 +1884,7 @@
 		},
 		{
 			"title": "Hygiene instructions",
-			"answer": "To ensure optimal hygiene, please wash and disinfect your hands thoroughly before trying on the magnetic nails."
+			"answer": "To ensure optimal hygiene, please wash and disinfect your hands thoroughly before trying on the magnetic nail tips."
 		}
 	],
 	"cart": {
