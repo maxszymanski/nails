@@ -31,7 +31,8 @@ for (const lng of ['pl', 'en', 'de']) {
 			const response = proxy(request(`/${lng}${suffix}`, { cookie: 'i18next=de', 'accept-language': 'de' }))
 			assert.equal(response.status, 200)
 			assert.equal(response.headers.get('location'), null)
-			assert.equal(response.headers.get('x-i18next-current-language'), lng)
+			assert.equal(response.headers.get('x-middleware-request-x-i18next-current-language'), lng)
+			assert.equal(response.headers.get('x-i18next-current-language'), null)
 		}
 	})
 }
@@ -83,6 +84,22 @@ test('only valid full language segments in referrers can set the language cookie
 	assert.equal(proxy(request('/pl', { referer: 'https://www.iwonnaildisplay.de/english' })).cookies.get('i18next'), undefined)
 })
 
+test('forwards the URL language upstream with referrers without exposing incoming headers in the response', () => {
+	for (const lng of ['de', 'pl', 'en']) {
+		for (const referer of ['https://www.iwonnaildisplay.de/en/produkte', 'https://www.iwonnaildisplay.de/english']) {
+			const response = proxy(request(`/${lng}/produkte`, {
+				referer, cookie: 'i18next=de', 'x-i18next-current-language': 'en',
+			}))
+			assert.equal(response.headers.get('x-middleware-request-x-i18next-current-language'), lng)
+			assert.ok(response.headers.get('x-middleware-override-headers').split(',').includes('x-i18next-current-language'))
+			assert.equal(response.headers.get('x-middleware-request-cookie'), 'i18next=de')
+			assert.equal(response.headers.get('x-i18next-current-language'), null)
+			assert.equal(response.headers.get('cookie'), null)
+			assert.equal(response.headers.get('referer'), null)
+		}
+	}
+})
+
 test('the shared product feed never redirects or negotiates a language', () => {
 	for (const headers of [{}, { 'accept-language': 'pl', cookie: 'i18next=en' }, { referer: 'https://www.iwonnaildisplay.de/pl' }]) {
 		const response = proxy(request('/feeds/products.xml', headers))
@@ -105,7 +122,8 @@ test('Meta checkout preserves encoded cart and attribution parameters through lo
 		const localized = proxy(request(`/${lng}/meta-checkout${query}`, { cookie: 'i18next=en' }))
 		assert.equal(localized.status, 200)
 		assert.equal(localized.headers.get('location'), null)
-		assert.equal(localized.headers.get('x-i18next-current-language'), lng)
+		assert.equal(localized.headers.get('x-middleware-request-x-i18next-current-language'), lng)
+		assert.equal(localized.headers.get('x-i18next-current-language'), null)
 	}
 	assert.equal(proxy(request(`/plx/meta-checkout${query}`)).status, 404)
 })

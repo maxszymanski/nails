@@ -48,7 +48,7 @@ export function proxy(req: NextRequest) {
 		if (refererHeader) {
 			const refererUrl = new URL(refererHeader)
 			const lngInReferer = languages.find(l => l === refererUrl.pathname.split('/')[1])
-			const response = NextResponse.next({ headers })
+			const response = NextResponse.next({ request: { headers } })
 			if (lngInReferer) {
 				response.cookies.set(cookieName, lngInReferer, {
 					secure: process.env.NODE_ENV === 'production',
@@ -60,5 +60,5 @@ export function proxy(req: NextRequest) {
 		}
 	}
 
-	return NextResponse.next({ headers })
+	return NextResponse.next({ request: { headers } })
 }
