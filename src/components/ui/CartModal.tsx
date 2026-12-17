@@ -12,13 +12,15 @@ import LogoLink from './LogoLink'
 import CompatibleProducts from './CompatibleProducts'
 import { products } from '@/src/data/products'
 import { company } from '@/src/data/company'
-import { MAX_SHIPPING_WEIGHT_GRAMS } from '@/src/lib/checkout'
-import { getDiscountedPrice } from '@/src/lib/pricing'
+import { getMinimumOrderShortfall, MINIMUM_ORDER_CENTS, MAX_SHIPPING_WEIGHT_GRAMS } from '@/src/lib/checkout'
+import { getDiscountedPrice, getGermanGrossPrice } from '@/src/lib/pricing'
+import { cartItemKey } from '@/src/lib/cart-item'
 
 export type CartInformation = {
 	items: {
 		id: number
 		quantity: number
+		variantId?: string
 	}[]
 }
 
@@ -29,6 +31,8 @@ function CartModal() {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const titleId = useId()
 	const weightWarningId = useId()
+	const variantWarningId = useId()
+	const minimumWarningId = useId()
 
 	const items = useCartStore(state => state.items)
 
@@ -36,25 +40,31 @@ function CartModal() {
 		(sum, item) => {
 			const product = products.find(product => product.id === item.id)
 			if (product) {
-				sum.regularCents += Math.round(product.price * 100) * item.quantity
-				sum.saleCents += Math.round(getDiscountedPrice(product.price, product.discount) * 100) * item.quantity
+				sum.regularCents += Math.round(getGermanGrossPrice(product.price) * 100) * item.quantity
+				sum.saleCents += Math.round(getGermanGrossPrice(getDiscountedPrice(product.price, product.discount)) * 100) * item.quantity
 			}
 			return sum
 		},
 		{ regularCents: 0, saleCents: 0 },
 	)
 	const savingsCents = totals.regularCents - totals.saleCents
+	const minimumShortfall = getMinimumOrderShortfall(totals.saleCents)
 	const money = (cents: number) => `${(cents / 100).toFixed(2).replace('.', ',')} EUR`
 	const totalWeightGrams = items.reduce(
 		(sum, item) => sum + (products.find(product => product.id === item.id)?.weightGrams || 0) * item.quantity,
 		0,
 	)
 	const exceedsWeightLimit = totalWeightGrams > MAX_SHIPPING_WEIGHT_GRAMS
+	const requiresVariant = items.some(item => {
+		const product = products.find(product => product.id === item.id)
+		return product?.variants && !product.variants.some(variant => variant.id === item.variantId && variant.inStock)
+	})
 
 	const cartInformation: CartInformation = {
 		items: items.map(item => ({
 			id: item.id,
 			quantity: item.quantity,
+			...(item.variantId ? { variantId: item.variantId } : {}),
 		})),
 	}
 
@@ -133,7 +143,7 @@ function CartModal() {
 						{items.length > 0 ? (
 							<>
 								{items.map(product => (
-									<CartProduct product={product} key={product.id} />
+									<CartProduct product={product} key={cartItemKey(product)} />
 								))}{' '}
 								<div className="pt-6 border-t border-grayscale-200 w-full">
 									<Button
@@ -163,7 +173,7 @@ function CartModal() {
 				{step === 1 && items.length > 0 && (
 					<div className="mt-auto flex flex-col w-full pt-4 gap-4">
 						<p className="w-full flex justify-between gap-3 items-center leading-6">
-							<span className="text-grayscale-500">{t('checkout.netProducts')}:</span>
+							<span className="text-grayscale-500">{t('checkout.germanGrossProducts')}:</span>
 							<span className="flex flex-wrap justify-end gap-x-2 gap-y-1">
 								{savingsCents > 0 && (
 									<del className="text-sm text-grayscale-500 whitespace-nowrap">
@@ -178,9 +188,30 @@ function CartModal() {
 						</p>
 						{savingsCents > 0 && (
 							<p className="flex justify-between gap-3 text-sm text-[#b3263e]">
-								<span>{t('checkout.savings')}</span>
+								<span>{t('checkout.grossSavings')}</span>
 								<span className="shrink-0 font-medium">{money(savingsCents)}</span>
 							</p>
+						)}
+						{minimumShortfall > 0 && (
+							<div className="text-sm leading-6 text-grayscale-500">
+								<p id={minimumWarningId} role="status">
+									{t('checkout.minimumCartTitle', { minimum: money(MINIMUM_ORDER_CENTS) })}{' '}
+									{t('checkout.minimumEstimate', { remaining: money(minimumShortfall) })}
+								</p>
+								<div
+									role="progressbar"
+									aria-label={t('checkout.minimumCartTitle', { minimum: money(MINIMUM_ORDER_CENTS) })}
+									aria-valuemin={0}
+									aria-valuemax={MINIMUM_ORDER_CENTS}
+									aria-valuenow={totals.saleCents}
+									aria-valuetext={t('checkout.minimumEstimate', { remaining: money(minimumShortfall) })}
+									className="w-full rounded-full h-[5px] bg-grayscale-200 overflow-hidden mt-3">
+									<div
+										className="h-full rounded-full bg-my-purple transition-[width] duration-300 motion-reduce:transition-none"
+										style={{ width: `${(totals.saleCents / MINIMUM_ORDER_CENTS) * 100}%` }}
+									/>
+								</div>
+							</div>
 						)}
 						{exceedsWeightLimit && (
 							<div id={weightWarningId} role="alert" className="text-sm leading-6">
@@ -190,14 +221,15 @@ function CartModal() {
 								</a>
 							</div>
 						)}
+						{requiresVariant && <p id={variantWarningId} role="alert" className="text-sm leading-6 text-red-700">{t('checkout.errors.VARIANT_REQUIRED')}</p>}
 						<Button
 							variant="primary"
 							type="button"
-							restClass="w-full mb-4"
-							disabled={exceedsWeightLimit}
-							aria-describedby={exceedsWeightLimit ? weightWarningId : undefined}
+							restClass="w-full mb-4 disabled:bg-grayscale-200 disabled:text-grayscale-500 disabled:hover:bg-grayscale-200 disabled:cursor-not-allowed"
+							disabled={exceedsWeightLimit || requiresVariant || minimumShortfall > 0}
+							aria-describedby={[exceedsWeightLimit && weightWarningId, requiresVariant && variantWarningId, minimumShortfall > 0 && minimumWarningId].filter(Boolean).join(' ') || undefined}
 							onClick={() => {
-								if (!exceedsWeightLimit) setStep(2)
+								if (!exceedsWeightLimit && !requiresVariant && minimumShortfall === 0) setStep(2)
 							}}>
 							{t('cart.quote')}
 						</Button>

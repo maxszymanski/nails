@@ -39,7 +39,7 @@ function ProductCard({ item, lng }: { item: Product; lng: string }) {
 				/>
 			</Link>
 			<div className="flex items-center gap-2 justify-between">
-				<h2 className="text-xl leading-8 -tracking-[1%] text-grayscale-500 truncate ">
+				<h2 className={`text-xl leading-8 -tracking-[1%] text-grayscale-500 ${item.variants ? 'min-w-0 break-words' : 'truncate'}`}>
 					{t(`products.products.${item.name}`)}{' '}
 				</h2>
 				<div className="flex shrink-0 items-center gap-1">
@@ -49,7 +49,7 @@ function ProductCard({ item, lng }: { item: Product; lng: string }) {
 					<PriceInfoTooltip lng={lng} />
 				</div>
 			</div>
-			<div className="grid grid-cols-2 gap-3 ">
+			<div className={`grid ${item.variants ? 'grid-cols-1' : 'grid-cols-2'} gap-3`}>
 				<LinkButton href={`/${lng}/produkte/${item.slug}`} variant="secondary">
 					{t('products.details')}
 					<svg
@@ -71,7 +71,7 @@ function ProductCard({ item, lng }: { item: Product; lng: string }) {
 						</g>
 					</svg>
 				</LinkButton>
-				<Button variant="primary" onClick={addItemToCart}>
+				{!item.variants && <Button variant="primary" onClick={addItemToCart}>
 					{t('products.add')}
 					<svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<g id="Arrow / Arrow_Right_SM">
@@ -85,7 +85,7 @@ function ProductCard({ item, lng }: { item: Product; lng: string }) {
 							/>
 						</g>
 					</svg>
-				</Button>
+				</Button>}
 			</div>
 		</div>
 	)

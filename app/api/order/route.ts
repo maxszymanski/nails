@@ -1,8 +1,8 @@
 import { Resend } from 'resend'
 import { z } from 'zod'
-import { products, type ProductName } from '@/src/data/products'
+import { products, variantLabel, type ProductName } from '@/src/data/products'
 import { company } from '@/src/data/company'
-import { cartSchema, deliverySchema, CheckoutError, isExportCountry } from '@/src/lib/checkout'
+import { cartSchema, deliverySchema, CheckoutError, isExportCountry, getMinimumOrderShortfall } from '@/src/lib/checkout'
 import { getOrderQuote } from '@/src/lib/order-quote'
 import { getDiscountedPrice } from '@/src/lib/pricing'
 import en from '@/app/i18n/locales/en/translations.json'
@@ -142,14 +142,16 @@ export async function POST(req: Request) {
 	if (age >= 23 * 60 * 60 * 1000 || age < -5 * 60 * 1000) {
 		return Response.json({ error: 'Order attempt expired', code: 'ORDER_EXPIRED' }, { status: 409 })
 	}
-	const items: { name: ProductName; quantity: number; totalCents: number; regularCents: number }[] = []
+	const items: { name: ProductName; quantity: number; totalCents: number; regularCents: number; variant?: string }[] = []
 	for (const item of parsed.data.cart.items) {
 		const product = products.find(product => product.id === item.id)
 		if (!product) {
 			return Response.json({ error: 'Unknown product' }, { status: 400 })
 		}
+		const variant = product.variants?.find(variant => variant.id === item.variantId)
 		items.push({
 			name: product.name,
+			...(variant ? { variant: variantLabel(variant) } : {}),
 			quantity: item.quantity,
 			totalCents: Math.round(getDiscountedPrice(product.price, product.discount) * 100) * item.quantity,
 			regularCents: Math.round(product.price * 100) * item.quantity,
@@ -168,6 +170,9 @@ export async function POST(req: Request) {
 	}
 	if (quote.totalCents !== parsed.data.expectedTotalCents || quote.vatRate !== parsed.data.expectedVatRate) {
 		return Response.json({ code: 'QUOTE_CHANGED' }, { status: 409 })
+	}
+	if (getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents) > 0) {
+		return Response.json({ code: 'MINIMUM_ORDER' }, { status: 422 })
 	}
 	const totalWithShipping = quote.totalCents / 100
 	const template = templates[lng]
@@ -211,7 +216,7 @@ export async function POST(req: Request) {
 		.map(
 			item => `
 				<tr>
-					<td style="padding: 12px 0; border-bottom: 1px solid #e5e5e5; color: #060606; font-weight: 600;">${escapeHtml(translations[lng].products.products[item.name])}</td>
+					<td style="padding: 12px 0; border-bottom: 1px solid #e5e5e5; color: #060606; font-weight: 600;">${escapeHtml(translations[lng].products.products[item.name])}${item.variant ? `<br><span style="font-size: 12px; font-weight: 400; color: #565656;">${escapeHtml(translations[lng].products.numbering.label)}: ${escapeHtml(item.variant)}</span>` : ''}</td>
 					<td style="padding: 12px 0; border-bottom: 1px solid #e5e5e5; color: #565656; text-align: center;">${item.quantity}</td>
 					<td style="padding: 12px 0; border-bottom: 1px solid #e5e5e5; color: #060606; text-align: right; font-weight: 600;">${
 						item.regularCents > item.totalCents

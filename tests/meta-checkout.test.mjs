@@ -77,8 +77,11 @@ test('Meta imports use the same sale unit prices as the feed and checkout, witho
 	for (const item of feed) {
 		const result = parseMetaCheckout({ products: `${item['g:id']}:3`, discount: '99', price: '0.01' })
 		assert.equal(result.ok, true)
-		const quote = calculateQuote({ items: result.items.map(({ id, quantity }) => ({ id, quantity })) }, 'DE')
-		const saleCents = Math.round(parseFloat(item['g:sale_price']) * 100)
+		const quote = calculateQuote({ items: result.items.map(({ id, quantity }) => {
+			const product = products.find(product => product.id === id)
+			return { id, quantity, ...(product.variants ? { variantId: product.variants[0].id } : {}) }
+		}) }, 'DE')
+		const saleCents = Math.round(parseFloat(item['g:sale_price'] || item['g:price']) * 100)
 		assert.equal(quote.subtotalCents + quote.productVatCents, saleCents * 3)
 	}
 })
@@ -87,7 +90,7 @@ test('decodes separators exactly once and ignores URL prices and redirect target
 	const url = new URL('https://example.invalid/de/meta-checkout?products=ind-nails%3A3%2Cind-display%3A2&price=0.01&total=-1&redirect=https%3A%2F%2Fevil.invalid&fbclid=test')
 	const result = parseMetaCheckout(Object.fromEntries(url.searchParams))
 	assert.equal(result.ok, true)
-	assert.deepEqual(Array.from(result.items, item => [item.id, item.quantity, item.price]), [[0, 3, 7.2], [5, 2, 14.9]])
+	assert.deepEqual(Array.from(result.items, item => [item.id, item.quantity, item.price]), [[0, 3, 5.1], [5, 2, 14.9]])
 	assert.equal(parseMetaCheckout(input('ind-nails%3A1')).ok, false)
 })
 
@@ -97,7 +100,7 @@ for (const [params, code] of [
 	[input('ind-nails'), 'INVALID_PRODUCTS'], [input(':1'), 'INVALID_PRODUCTS'],
 	[input('ind-nails:1:2'), 'INVALID_PRODUCTS'], [input('ind-nails:1,'), 'INVALID_PRODUCTS'],
 	[input('x'.repeat(2049)), 'INVALID_PRODUCTS'],
-	[input(Array(7).fill('ind-nails:1').join(',')), 'INVALID_PRODUCTS'],
+	[input(Array(products.length + 1).fill('ind-nails:1').join(',')), 'INVALID_PRODUCTS'],
 	[input('missing:1'), 'UNKNOWN_PRODUCT'], [input('0:1'), 'UNKNOWN_PRODUCT'],
 	[input('IND-NAILS:1'), 'UNKNOWN_PRODUCT'], [input('__proto__:1'), 'UNKNOWN_PRODUCT'],
 	[input('constructor:1'), 'UNKNOWN_PRODUCT'], [input('<script>:1'), 'UNKNOWN_PRODUCT'],
@@ -134,6 +137,22 @@ function cartHarness() {
 	const { default: modal } = loadModule('src/components/stores/modalStore.ts')
 	return { useCartStore, modal, stored: () => JSON.parse(stored).state.items, writes: () => writes }
 }
+
+test('Meta sticker imports stay unselected, can be completed in the cart, and replace rather than duplicate on revisit', () => {
+	const harness = cartHarness()
+	const result = parseMetaCheckout(input('ind-stickers-display:3,ind-stickers-frame:2'))
+	assert.equal(result.ok, true)
+	for (let visit = 0; visit < 2; visit++) {
+		harness.useCartStore.getState().replaceItems(result.items)
+		assert.equal(harness.useCartStore.getState().items.length, 2)
+		assert.ok(harness.useCartStore.getState().items.every(item => item.variantId === undefined))
+		assert.throws(() => calculateQuote({ items: result.items.map(({ id, quantity }) => ({ id, quantity })) }, 'DE'), error => error.code === 'VARIANT_REQUIRED')
+		assert.equal(harness.useCartStore.getState().setVariant(6, undefined, 'b01-b12'), true)
+		assert.equal(harness.useCartStore.getState().setVariant(7, undefined, 'c76-c90'), true)
+		const items = harness.useCartStore.getState().items.map(({ id, quantity, variantId }) => ({ id, quantity, variantId }))
+		assert.equal(calculateQuote({ items }, 'DE').totalCents, 1880)
+	}
+})
 
 function mountImport(result, harness) {
 	const effects = []
@@ -255,10 +274,12 @@ test('Meta uses the ordinary first cart step without an extra order-form summary
 	assert.ok(ordinary.includes('cart.quote'))
 	assert.ok(ordinary.includes('data-product="0" data-quantity="3"'))
 	assert.ok(ordinary.includes('data-product="3" data-quantity="1"'))
-	assert.ok(ordinary.includes('101,59 EUR'))
-	assert.ok(ordinary.includes('55,12 EUR'))
-	assert.ok(ordinary.includes('46,47 EUR'))
-	assert.ok(ordinary.includes('checkout.savings'))
+	assert.ok(ordinary.includes('113,40 EUR'))
+	assert.ok(ordinary.includes('60,35 EUR'))
+	assert.ok(ordinary.includes('53,05 EUR'))
+	assert.ok(ordinary.includes('checkout.grossSavings'))
+	assert.ok(ordinary.includes('checkout.germanGrossProducts'))
+	assert.ok(!ordinary.includes('checkout.netProducts'))
 	assert.ok(!ordinary.includes('<ul'))
 	assert.ok(!ordinary.match(/<h2[^>]*>/)[0].includes('tabindex'))
 })

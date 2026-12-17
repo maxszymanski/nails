@@ -7,8 +7,9 @@ import Button from './Button'
 import { useCartStore } from '../stores/CartStore'
 import { toast } from 'react-toastify'
 import ProductPrice from '@/src/components/ui/ProductPrice'
+import LinkButton from './LinkButton'
 
-function MoreCard({ product, lng }: { product: Product; lng: string }) {
+function MoreCard({ product, lng, index = 0 }: { product: Product; lng: string; index?: number }) {
 	const { t } = useT('translations')
 	const addItem = useCartStore(state => state.addItem)
 
@@ -18,7 +19,7 @@ function MoreCard({ product, lng }: { product: Product; lng: string }) {
 	}
 
 	return (
-		<div className="flex flex-col gap-2 " data-aos="fade-up" data-aos-delay={100 * product.id}>
+		<div className="flex flex-col gap-2 " data-aos="fade-up" data-aos-delay={100 * index} data-aos-duration="600">
 			<Link
 				href={`/${lng}/produkte/${product.slug}`}
 				className="w-full max-h-88 aspect-square lg:aspect-273/350  relative overflow-hidden rounded-2xl lg:rounded-3xl group ">
@@ -39,7 +40,11 @@ function MoreCard({ product, lng }: { product: Product; lng: string }) {
 					<ProductPrice product={product} regularPriceLabel={t('products.regularPrice')} salePriceLabel={t('products.salePrice')} />
 				</p>
 			</div>
-			<Button variant="primary" restClass="w-full mt-auto" onClick={addItemToCart}>
+			{product.variants ? (
+				<LinkButton href={`/${lng}/produkte/${product.slug}`} variant="secondary" restClass="w-full mt-auto">
+					{t('products.details')}
+				</LinkButton>
+			) : <Button variant="primary" restClass="w-full mt-auto" onClick={addItemToCart}>
 				{t('products.add')}
 				<svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<g id="Arrow / Arrow_Right_SM">
@@ -53,7 +58,7 @@ function MoreCard({ product, lng }: { product: Product; lng: string }) {
 						/>
 					</g>
 				</svg>
-			</Button>
+			</Button>}
 		</div>
 	)
 }

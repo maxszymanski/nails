@@ -12,12 +12,13 @@ import { usePathname } from 'next/navigation'
 import { useCartStore } from '../stores/CartStore'
 import { CartInformation } from './CartModal'
 import { toast } from 'react-toastify'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { getOrderAttempt } from '@/src/lib/order-attempt'
-import { isExportCountry, VAT_RATES, type Quote } from '@/src/lib/checkout'
+import { getMinimumOrderShortfall, MINIMUM_ORDER_CENTS, isExportCountry, VAT_RATES, type Quote } from '@/src/lib/checkout'
 import Button from './Button'
 import Spinner from './Spinner'
 import { company } from '@/src/data/company'
+import { cartItemKey } from '@/src/lib/cart-item'
 
 function OrderForm({
 	cartInformation,
@@ -36,6 +37,7 @@ function OrderForm({
 	const lng = pathname.split('/')[1] || 'en'
 	const clearCart = useCartStore(state => state.clearCart)
 	const submitting = useRef(false)
+	const minimumWarningId = useId()
 	const [quoteResult, setQuoteResult] = useState<{
 		key: string
 		country: string
@@ -107,6 +109,7 @@ function OrderForm({
 	const summaryQuote = quote || quoteResult?.quote
 	const summaryCountry = quoteResult?.country || country
 	const productsGrossCents = summaryQuote ? summaryQuote.subtotalCents + summaryQuote.productVatCents : 0
+	const minimumShortfall = getMinimumOrderShortfall(productsGrossCents)
 	const toFreeShipping = Math.max(0, 5000 - productsGrossCents)
 	const freeShippingProgress = Math.min(100, (productsGrossCents / 5000) * 100)
 	const errorCode = country === 'GB' ? 'UK_MANUAL_QUOTE' : currentResult?.code
@@ -117,7 +120,8 @@ function OrderForm({
 		errorCode === 'UK_MANUAL_QUOTE'
 	const errorMessage = (code?: string) =>
 		t(
-			`checkout.errors.${['VAT_INVALID', 'VAT_UNAVAILABLE', 'MANUAL_QUOTE', 'WEIGHT_LIMIT', 'QUOTE_CHANGED', 'UK_MANUAL_QUOTE'].includes(code || '') ? code : 'QUOTE_UNAVAILABLE'}`,
+			`checkout.errors.${['VAT_INVALID', 'VAT_UNAVAILABLE', 'MANUAL_QUOTE', 'WEIGHT_LIMIT', 'QUOTE_CHANGED', 'UK_MANUAL_QUOTE', 'VARIANT_REQUIRED', 'INVALID_VARIANT', 'UNAVAILABLE_PRODUCT', 'INVALID_CART', 'MINIMUM_ORDER'].includes(code || '') ? code : 'QUOTE_UNAVAILABLE'}`,
+			{ minimum: money(MINIMUM_ORDER_CENTS) },
 		)
 
 	useEffect(() => {
@@ -150,7 +154,7 @@ function OrderForm({
 
 	const onSubmit: SubmitHandler<ContactType> = async data => {
 		if (submitting.current || isSubmitting) return
-		if (!quote || manualQuote) return
+		if (!quote || manualQuote || getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents) > 0) return
 		if (cartInformation.items.length === 0) {
 			toast.error(t('cart.empty'))
 			return
@@ -165,7 +169,7 @@ function OrderForm({
 					vatId: data.isBusiness && !isExportCountry(data.country) && data.country !== 'GB' ? data.vatId : '',
 					companyName: data.isBusiness ? data.companyName : '',
 				},
-				cart: { items: [...cartInformation.items].sort((a, b) => a.id - b.id) },
+				cart: { items: [...cartInformation.items].sort((a, b) => cartItemKey(a).localeCompare(cartItemKey(b))) },
 				lng,
 				expectedTotalCents: quote.totalCents,
 				expectedVatRate: quote.vatRate,
@@ -497,6 +501,11 @@ function OrderForm({
 										</div>
 									)}
 								</dl>
+								{summaryQuote && minimumShortfall > 0 && (
+									<p id={minimumWarningId} role="status" className="text-sm leading-6 text-red-700 mt-4">
+										{t('checkout.minimumShortfall', { remaining: money(minimumShortfall), minimum: money(MINIMUM_ORDER_CENTS) })}
+									</p>
+								)}
 								{summaryCountry === 'DE' && (
 									<div
 										role="progressbar"
@@ -522,9 +531,10 @@ function OrderForm({
 					<Button
 						type="submit"
 						variant="primary"
-						restClass="w-full relative"
+						restClass="w-full relative disabled:bg-grayscale-200 disabled:text-grayscale-500 disabled:hover:bg-grayscale-200 disabled:cursor-not-allowed"
 						aria-label={t(isSubmitting ? 'a11y.submitting' : 'cart.order')}
-						disabled={isSubmitting || !quote}>
+						aria-describedby={quote && minimumShortfall > 0 ? minimumWarningId : undefined}
+						disabled={isSubmitting || !quote || minimumShortfall > 0}>
 						<span className={isSubmitting ? 'invisible' : ''}>{t('cart.order')}</span>
 						{isSubmitting && <Spinner restClass="absolute left-1/2 -translate-x-1/2" />}
 					</Button>

@@ -5,13 +5,16 @@ import { useT } from '@/app/i18n/client'
 import { useState } from 'react'
 import { useCartStore } from '../stores/CartStore'
 import { toast } from 'react-toastify'
+import StickerVariantSelector from '@/src/components/products/StickerVariantSelector'
 
 function AddToCard({ product }: { product: Product }) {
 	const { t } = useT('translations')
 	const [itemQuantity, setItemQuantity] = useState(1)
+	const [variantId, setVariantId] = useState('')
+	const needsVariant = Boolean(product.variants && !product.variants.some(variant => variant.id === variantId && variant.inStock))
 
 	const increment = () => {
-		setItemQuantity(prevQuantity => prevQuantity + 1)
+		setItemQuantity(prevQuantity => Math.min(10000, prevQuantity + 1))
 	}
 	const decrease = () => {
 		if (itemQuantity === 1) return
@@ -20,11 +23,17 @@ function AddToCard({ product }: { product: Product }) {
 	const addItem = useCartStore(state => state.addItem)
 
 	const addItemToCart = () => {
-		addItem(product, itemQuantity)
+		if (needsVariant || !product.inStock) return
+		if (addItem(product, itemQuantity, variantId || undefined) === false) {
+			toast.error(t('checkout.errors.INVALID_CART'))
+			return
+		}
 		toast.success(t('cart.addedToCart'))
 	}
 
 	return (
+		<>
+		{product.variants && <StickerVariantSelector variants={product.variants} value={variantId} onChange={setVariantId} />}
 		<div className="flex items-center gap-4 mb-6 lg:mb-12">
 			<div
 				className={`flex items-center rounded-full bg-grayscale-100 overflow-hidden  w-[117px] h-10 gap-2 shrink-0`}>
@@ -47,6 +56,7 @@ function AddToCard({ product }: { product: Product }) {
 				<Button
 					variant="default"
 					aria-label={t('a11y.increaseQuantity', { product: t(`products.products.${product.name}`) })}
+					disabled={itemQuantity >= 10000}
 					restClass=" text-grayscale-500 h-full  w-full hover:bg-grayscale-200 disabled:cursor-auto disabled:pointer-events-none disabled:opacity-50"
 					onClick={increment}>
 					<svg
@@ -63,7 +73,7 @@ function AddToCard({ product }: { product: Product }) {
 					</svg>
 				</Button>
 			</div>
-			<Button variant="primary" restClass="w-full" onClick={addItemToCart}>
+			<Button variant="primary" restClass="w-full disabled:opacity-50 disabled:cursor-not-allowed" disabled={needsVariant || !product.inStock} onClick={addItemToCart}>
 				{t('products.add')}
 				<svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<g id="Arrow / Arrow_Right_SM">
@@ -79,6 +89,7 @@ function AddToCard({ product }: { product: Product }) {
 				</svg>
 			</Button>
 		</div>
+		</>
 	)
 }
 

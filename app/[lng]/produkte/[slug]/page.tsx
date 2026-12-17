@@ -32,6 +32,8 @@ export async function generateMetadata({ params }: { params: Params }, parent: R
 		display: '/og-image-displaybar.png',
 		cabinet: '/og-image-frame.png',
 		frame: '/og-image-frame.png',
+		stickersDisplay: '/assets/frame/frame-nails-4.png',
+		stickersFrame: '/assets/frame/frame-nails-3.png',
 	}[product.name]
 
 	return {
@@ -63,9 +65,14 @@ async function page({ params }: { params: Params }) {
 
 	const features = t(`products.features.${product.name}`, { returnObjects: true }) as string[]
 	const includes = t(`products.includes.${product.name}`, { returnObjects: true }) as string[]
-	const dimensions = t(`products.dimensions.${product.name}`, { returnObjects: true }) as string[]
+	const dimensions = product.variants ? [] : t(`products.dimensions.${product.name}`, { returnObjects: true }) as string[]
 
-	const restProducts = products.filter(p => p.id !== product.id).slice(0, 4)
+	const compatibleNames = product.name === 'stickersDisplay' ? ['display', 'nails', 'transparent']
+		: product.name === 'stickersFrame' ? ['frame', 'cabinet', 'magnetic'] : []
+	const stickerName = ['display', 'nails', 'transparent'].includes(product.name) ? 'stickersDisplay' : 'stickersFrame'
+	const restProducts = (compatibleNames.length
+		? [...products.filter(p => compatibleNames.includes(p.name)), ...products.filter(p => p.id !== product.id && !compatibleNames.includes(p.name))]
+		: [...products.filter(p => p.name === stickerName), ...products.filter(p => p.id !== product.id && p.name !== stickerName)]).slice(0, 4)
 
 	return (
 		<main id="main-content" tabIndex={-1} className=" flex-1">
@@ -117,11 +124,11 @@ async function page({ params }: { params: Params }) {
 									{t('products.shippingCosts')}
 								</Link>
 							</p>
-							<AddToCard product={product} />
+							<AddToCard key={product.id} product={product} />
 							<div className="flex flex-col">
 								<FaqAccordeon title={t('products.features.title')} list={features} />
 								<FaqAccordeon idx={1} title={t('products.includes.title')} list={includes} />
-								<FaqAccordeon idx={2} title={t('products.dimensions.title')} list={dimensions} />
+								{dimensions.length > 0 && <FaqAccordeon idx={2} title={t('products.dimensions.title')} list={dimensions} />}
 							</div>
 						</div>
 					</div>
@@ -134,8 +141,8 @@ async function page({ params }: { params: Params }) {
 					{t('products.mayLike')}
 				</h2>
 				<div className="grid grid-cols-2 gap-2 xs:gap-4 md:grid-cols-4">
-					{restProducts.map(product => (
-						<MoreCard key={product.id} product={product} lng={lng} />
+					{restProducts.map((product, index) => (
+						<MoreCard key={product.id} product={product} lng={lng} index={index} />
 					))}
 				</div>
 			</section>

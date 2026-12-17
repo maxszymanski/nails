@@ -13,7 +13,7 @@ import ts from 'typescript'
 const require = createRequire(import.meta.url)
 const root = fileURLToPath(new URL('../', import.meta.url))
 
-async function renderOrderForm(lng, isSubmitting = false) {
+async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quantity: 1 }], quote) {
 	const translations = JSON.parse(readFileSync(path.join(root, `app/i18n/locales/${lng}/translations.json`), 'utf8'))
 	const i18n = i18next.createInstance()
 	await i18n.init({ lng, fallbackLng: false, defaultNS: 'translations', resources: { [lng]: { translations } } })
@@ -25,6 +25,13 @@ async function renderOrderForm(lng, isSubmitting = false) {
 		}).outputText
 		const exports = {}
 		const localRequire = name => {
+			if (name === 'react' && quote) return {
+				...require(name),
+				useState: initial => require(name).useState(initial === null ? {
+					key: `0:${JSON.stringify({ cart: { items }, delivery: { country: 'DE', isBusiness: false, vatId: '' } })}`,
+					country: 'DE', quote,
+				} : initial),
+			}
 			if (name === '@/app/i18n/client') return { useT: () => ({ t: i18n.getFixedT(lng, 'translations'), i18n }) }
 			if (name === 'next/navigation') return { usePathname: () => `/${lng}/produkte/fingernagel` }
 			if (name === 'next/link') return { __esModule: true, default: 'a' }
@@ -44,12 +51,45 @@ async function renderOrderForm(lng, isSubmitting = false) {
 	}
 	const OrderForm = loadModule('src/components/ui/OrderForm.tsx').default
 	const html = renderToStaticMarkup(createElement(OrderForm, {
-		cartInformation: { items: [{ id: 0, quantity: 1 }] }, isSubmitting, setIsSubmitting() {}, setStep() {},
+		cartInformation: { items }, isSubmitting, setIsSubmitting() {}, setStep() {},
 	}))
 	return { html, translations, resolver }
 }
 
 for (const lng of ['pl', 'en', 'de']) {
+	test(`minimum notice and submit button follow the quoted products, excluding shipping in ${lng}`, async () => {
+		for (const gross of [1499, 1500, 1501]) {
+			const { html, translations } = await renderOrderForm(lng, false, undefined, {
+				subtotalCents: gross - 200, productVatCents: 200, shippingCents: 490,
+				shippingVatCents: 78, vatCents: 278, vatRate: 19, discountCents: 500,
+				totalWeightGrams: 30, totalCents: gross + 490,
+			})
+			const button = html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]
+			assert.ok(button)
+			assert.ok(button.includes('disabled:bg-grayscale-200'))
+			assert.ok(button.includes('disabled:text-grayscale-500'))
+			assert.ok(button.includes('disabled:hover:bg-grayscale-200'))
+			assert.ok(button.includes('disabled:cursor-not-allowed'))
+			assert.equal(button.includes('disabled=""'), gross < 1500)
+			assert.equal(button.includes('aria-describedby='), gross < 1500)
+			assert.equal(html.includes(translations.checkout.minimumShortfall.split('{{remaining}}')[0]), gross < 1500)
+			if (gross < 1500) {
+				const money = cents => new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' }).format(cents / 100)
+				assert.ok(html.includes(money(1)))
+				assert.ok(html.includes(money(1500)))
+			}
+		}
+	})
+
+	test(`sticker variants do not add a product list to the order form in ${lng}`, async () => {
+		const ordinary = await renderOrderForm(lng)
+		const stickers = await renderOrderForm(lng, false, [
+			{ id: 6, quantity: 2, variantId: 'a01-a12' },
+			{ id: 7, quantity: 1, variantId: 'd16-d30' },
+		])
+		assert.equal(stickers.html, ordinary.html)
+	})
+
 	test(`order consent links all three localized documents and remains required in ${lng}`, async () => {
 		const { html, translations } = await renderOrderForm(lng)
 		assert.equal(typeof translations.cart.orderConsent, 'string')

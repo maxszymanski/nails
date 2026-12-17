@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { products } from '@/src/data/products'
+import { cartItemKey } from '@/src/lib/cart-item'
 import { GERMAN_VAT_RATE, getDiscountedPrice, getGermanGrossPrice } from '@/src/lib/pricing'
 
 // EU standard rates: https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm
@@ -18,6 +19,11 @@ export const EXPORT_COUNTRIES = Object.keys(VAT_RATES).filter(country => VAT_RAT
 
 const REST_OF_EUROPE = ['AL', 'AD', 'BA', 'ME', 'IS', 'XK', 'LI', 'MK', 'MD', 'NO', 'SM', 'RS', 'TR', 'UA', 'VA']
 export const MAX_SHIPPING_WEIGHT_GRAMS = 30000
+export const MINIMUM_ORDER_CENTS = 1500
+
+export function getMinimumOrderShortfall(productsGrossCents: number) {
+	return Math.max(0, MINIMUM_ORDER_CENTS - productsGrossCents)
+}
 const SHIPPING_WEIGHT_LIMITS = [2000, 5000, 10000, 20000, MAX_SHIPPING_WEIGHT_GRAMS]
 // DHL Filialpreise: Paeckchen M up to 2 kg, Paket above 2 kg. Reviewed 2026-10-30.
 // https://www.dhl.de/de/privatkunden/pakete-versenden/weltweit-versenden/preise-international.html
@@ -41,9 +47,10 @@ export const deliverySchema = z.object({
 export const cartSchema = z.strictObject({
 	items: z.array(z.strictObject({
 		id: z.number().int().nonnegative(),
+		variantId: z.string().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
 		quantity: z.number().int().positive().max(10000),
-	})).min(1).max(products.length)
-		.refine(items => new Set(items.map(item => item.id)).size === items.length),
+	})).min(1).max(products.reduce((count, product) => count + (product.variants?.length || 1), 0))
+		.refine(items => new Set(items.map(cartItemKey)).size === items.length),
 })
 
 export const quoteSchema = z.strictObject({
@@ -83,6 +90,15 @@ export function calculateQuote(cart: Cart, country: string, vatExempt = false): 
 	for (const item of validated.data.items) {
 		const product = products.find(product => product.id === item.id)
 		if (!product) throw new CheckoutError('INVALID_CART', 400)
+		if (!product.inStock) throw new CheckoutError('UNAVAILABLE_PRODUCT')
+		if (product.variants) {
+			if (!item.variantId) throw new CheckoutError('VARIANT_REQUIRED')
+			const variant = product.variants.find(variant => variant.id === item.variantId)
+			if (!variant) throw new CheckoutError('INVALID_VARIANT')
+			if (!variant.inStock) throw new CheckoutError('UNAVAILABLE_PRODUCT')
+		} else if (item.variantId) {
+			throw new CheckoutError('INVALID_VARIANT')
+		}
 		const price = getDiscountedPrice(product.price, product.discount)
 		const unitCents = Math.round(price * 100)
 		subtotalCents += unitCents * item.quantity

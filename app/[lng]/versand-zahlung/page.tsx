@@ -5,6 +5,7 @@ import { company } from '@/src/data/company'
 import type { Metadata, ResolvingMetadata } from 'next'
 import type { Params } from '../layout'
 import { pageMetadata } from '@/src/lib/seo'
+import { MINIMUM_ORDER_CENTS } from '@/src/lib/checkout'
 
 type ShippingBlock =
 	| { type: 'paragraph'; text: string | (string | { strong: string })[]; bold?: boolean; italic?: boolean }
@@ -36,6 +37,7 @@ async function page({ params }: { params: Params }) {
 						{t('shippingPayment.title')}
 					</h1>
 					<p className="text-grayscale-500 leading-6 ">{t('shippingPayment.subtitle')}</p>
+					<p className="text-grayscale-500 leading-6 mt-4">{t('checkout.minimumPolicy', { minimum: money.format(MINIMUM_ORDER_CENTS / 100) })}</p>
 					{sections.map(section => (
 						<div key={section.title} className="w-full pt-10">
 							<h2 className="text-[32px] leading-10">{section.title}</h2>

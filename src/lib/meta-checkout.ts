@@ -23,7 +23,7 @@ export function parseMetaCheckout(params: MetaCheckoutParams): MetaCheckoutResul
 		if (parts.length !== 2 || !parts[0]) return { ok: false, code: 'INVALID_PRODUCTS' }
 		const product = products.find(product => product.sku === parts[0])
 		if (!product) return { ok: false, code: 'UNKNOWN_PRODUCT' }
-		if (!product.inStock) return { ok: false, code: 'UNAVAILABLE_PRODUCT' }
+		if (!product.inStock || (product.variants && !product.variants.some(variant => variant.inStock))) return { ok: false, code: 'UNAVAILABLE_PRODUCT' }
 		const quantity = Number(parts[1])
 		if (!Number.isSafeInteger(quantity) || quantity <= 0 || String(quantity) !== parts[1]) {
 			return { ok: false, code: 'INVALID_QUANTITY' }

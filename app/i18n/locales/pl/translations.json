@@ -81,6 +81,18 @@
 				"Zbliżenie białych tipsów na listwie IND i oznaczeń A11 oraz A12",
 				"Pusta listwa IND z numerami i otworami do mocowania tipsów",
 				"Biała listwa IND widziana z przodu, z oznaczeniami A01–A12"
+			],
+			"stickersDisplay": [
+				"Arkusze naklejek z podwójnymi numerami do systemu IND",
+				"Listwa IND z numeracją i wzornikami, przykład zastosowania naklejek",
+				"Zbliżenie numerów A11 i A12 na listwie IND z wzornikami",
+				"Biała listwa IND z numeracją, widok od przodu bez wzorników"
+			],
+			"stickersFrame": [
+				"Ramka IND z magnetycznymi wzornikami oraz arkuszami naklejek po bokach",
+				"Arkusze naklejek IND z numerami powtórzonymi w parach",
+				"Zbliżenie ramki IND z wzornikami i podwójną numeracją A01–A15",
+				"Zamknięta szafka IND z numeracją i magnetycznymi wzornikami na froncie"
 			]
 		},
 		"compatible": {
@@ -196,6 +208,12 @@
 		"priceInfo": "Informacje o cenie i dostawie",
 		"priceNotice": "Podane ceny zawierają 19% VAT dla dostawy do Niemiec. Przy wyborze innego kraju dostawy kwota może się różnić i zostanie ponownie obliczona w koszyku zgodnie z obowiązującymi zasadami VAT.",
 		"shippingCosts": "Koszty dostawy naliczane osobno.",
+		"numbering": {
+			"label": "Numeracja naklejek",
+			"placeholder": "Wybierz numerację",
+			"empty": "Wybierz zakres numerów naklejek.",
+			"selected": "{{range}} · {{total}} naklejek (po 2 z każdego numeru)"
+		},
 		"products": {
 			"title": "Produkty",
 			"nails": "IND Paznokieć",
@@ -203,17 +221,23 @@
 			"magnetic": "IND Paznokieć Magnetyczny",
 			"transparent": "IND Paznokieć Transparentny",
 			"frame": "IND Ramka Ekspozycyjna",
-			"cabinet": "IND Szafka Ekspozycyjna"
+			"cabinet": "IND Szafka Ekspozycyjna",
+			"stickersDisplay": "Naklejki do listwy IND",
+			"stickersFrame": "Naklejki do ramki i szafki IND"
 		},
 		"description": {
+			"stickersDisplay": "Naklejki z numeracją do plastikowej listwy ekspozycyjnej IND, przeznaczone do oznaczania wzorników IND Paznokieć (Natur) i IND Paznokieć Transparentny. Opakowanie zawiera 24 naklejki: po dwie z każdym z 12 numerów wybranego zakresu. Dostępnych jest 15 zakresów z serii A–N oraz S, od 01 do 12. Oferta dotyczy samych naklejek; widoczne na zdjęciach wzorniki i ekspozytory nie są dołączone.",
+			"stickersFrame": "Naklejki z numeracją do ramki i szafki ekspozycyjnej IND, przeznaczone do oznaczania magnetycznych paznokci wzornikowych IND. Opakowanie zawiera 30 naklejek: po dwie z każdym z 15 numerów wybranego zakresu. Dostępnych jest 20 zakresów: serie A, B i C od 01 do 90 oraz seria D od 01 do 30, w grupach po 15 numerów. Oferta dotyczy samych naklejek; ramka, szafka i wzorniki widoczne na zdjęciach nie są dołączone.",
 			"nails": "IND Nails to klasyczne próbki tipów zaprojektowane do łatwej i profesjonalnej prezentacji kolorów lakierów. Można je nosić na palcu lub zawieszać, oferując praktyczne i wszechstronne rozwiązanie ekspozycyjne.",
 			"display": "IND Listwa Ekspozycyjna to minimalistyczny ekspozytor z dwustronną taśmą klejącą–pasujący do niemal każdego regału w branży beauty oraz salonach stylizacji paznokci.",
-			"magnetic": "IND Magnetyczne Paznokcie to zdejmowane wzorniki do profesjonalnej prezentacji kolorów lakierów i zdobień paznokci. Wzorniki można przymierzać bezpośrednio na palcu, co pozwala na realistyczne przedstawienie koloru na dłoni. W połączeniu z ramką ekspozycyjną IND, szafką ekspozycyjną IND oraz listwą ekspozycyjną IND stanowią innowacyjne i wszechstronne rozwiązanie ekspozycyjne. Minimalna ilość zamówienia: 10 sztuk.",
+			"magnetic": "IND Magnetyczne Paznokcie to zdejmowane wzorniki do profesjonalnej prezentacji kolorów lakierów i zdobień paznokci. Wzorniki można przymierzać bezpośrednio na palcu, co pozwala na realistyczne przedstawienie koloru na dłoni. W połączeniu z ramką ekspozycyjną IND, szafką ekspozycyjną IND oraz listwą ekspozycyjną IND stanowią innowacyjne i wszechstronne rozwiązanie ekspozycyjne.",
 			"transparent": "IND Paznokieć Transparentny to zdejmowane wzorniki do profesjonalnej prezentacji kolorów lakierów i zdobień paznokci. Wzorniki można przymierzać bezpośrednio na palcu, co pozwala na realistyczne przedstawienie koloru na dłoni. W połączeniu z listwą ekspozycyjną IND stanowią innowacyjne i wszechstronne rozwiązanie ekspozycyjne.",
 			"frame": "IND Ramka Ekspozycyjna to nowoczesna ekspozycja w ramie, stworzona z myślą o eleganckiej prezentacji kolorów i wzorów paznokci. Idealna do salonów kosmetycznych i sklepów, pomaga uporządkować kolekcję oraz zapewnia jej przejrzystą prezentację. Może być zamontowana na ścianie lub ustawiona jako stojąca ekspozycja, oferując estetyczny i profesjonalny wygląd.",
 			"cabinet": "IND Cabinet Display"
 		},
 		"features": {
+			"stickersDisplay": ["Do plastikowej listwy ekspozycyjnej IND", "Do wzorników IND Paznokieć (Natur) i IND Paznokieć Transparentny", "12 numerów w parach: łącznie 24 naklejki", "15 zakresów: A01–A12 do N01–N12 oraz S01–S12", "Podwójna numeracja ułatwia przypisanie kolorów do wzorników"],
+			"stickersFrame": ["Do ramki i szafki ekspozycyjnej IND", "Do magnetycznych paznokci wzornikowych IND", "15 numerów w parach: łącznie 30 naklejek", "20 zakresów w seriach A, B, C i D", "Serie A–C: 01–90; seria D: 01–30, w grupach po 15 numerów"],
 			"title": "Cechy",
 			"nails": [
 				"Wykonane z przezroczystego, transparentnego tworzywa",
@@ -260,9 +284,11 @@
 			]
 		},
 		"includes": {
+			"stickersDisplay": ["24 naklejki: 12 numerów wybranego zakresu, każdy numer dwukrotnie", "Bez listwy ekspozycyjnej i wzorników"],
+			"stickersFrame": ["30 naklejek: 15 numerów wybranego zakresu, każdy numer dwukrotnie", "Bez ramki, szafki ekspozycyjnej i wzorników"],
 			"title": "Zawartość zestawu",
-			"nails": ["12 IND Paznokieć", "24 naklejek z podwójną numeracją"],
-			"magnetic": ["10 IND Paznokieć Magnetyczny", "20 naklejek z podwójną numeracją"],
+			"nails": ["12 IND Paznokieć"],
+			"magnetic": ["10 IND Paznokieć Magnetyczny"],
 			"display": [
 				"listwa ekspozycyjna z tworzywa sztucznego z numeracją i dwustronną taśmą klejącą",
 				"12 IND Paznokieć",
@@ -276,7 +302,7 @@
 				"2 kołki rozporowe (Ø 6 mm) z wkrętami",
 				"Listewka pomocnicza z tworzywa z 4 magnesami"
 			],
-			"transparent": ["12 IND Paznokieć Transparentny", "24 naklejek z podwójną numeracją"],
+			"transparent": ["12 IND Paznokieć Transparentny"],
 			"cabinet": [
 				"IND Szafka Ekspozycyjna (do montażu stojącego i ściennego)",
 				"Podpórka do ustawienia",
@@ -1923,6 +1949,11 @@
 		"orderExpired": "Ta próba zamówienia wygasła. Skontaktuj się z nami, aby sprawdzić jej status przed złożeniem kolejnego zamówienia."
 	},
 	"checkout": {
+		"minimumFaqTitle": "Czy obowiązuje minimalna wartość zamówienia?",
+		"minimumPolicy": "Minimalna wartość produktów po rabatach wynosi {{minimum}}, bez kosztów dostawy. Liczy się wartość obliczona w formularzu z VAT właściwym dla dostawy lub po potwierdzonym zwolnieniu z VAT.",
+		"minimumCartTitle": "Zamówienia od {{minimum}}.",
+		"minimumEstimate": "Brakuje jeszcze {{remaining}}.",
+		"minimumShortfall": "Brakuje jeszcze {{remaining}} do minimum {{minimum}} (produkty po rabatach i z właściwym VAT, bez dostawy). Uzupełnij koszyk, aby złożyć zamówienie.",
 		"country": "Kraj dostawy",
 		"outsideEu": "Inny kraj poza UE / terytorium ze szczególnymi zasadami VAT",
 		"business": "Zamawiam jako firma",
@@ -1931,6 +1962,8 @@
 		"vatId": "NIP-UE z prefiksem kraju (opcjonalnie, weryfikacja VIES)",
 		"importTaxes": "VAT sklepu: 0% (eksport poza UE). Przy odbiorze mogą zostać naliczone lokalne podatki importowe, cło lub opłaty przewoźnika.",
 		"netProducts": "Produkty netto",
+		"germanGrossProducts": "Produkty brutto (VAT DE 19%)",
+		"grossSavings": "Oszczędzasz (brutto)",
 		"savings": "Oszczędzasz (netto)",
 		"productVat": "VAT od produktów",
 		"grossShipping": "Dostawa brutto",
@@ -1938,13 +1971,18 @@
 		"calculating": "Obliczanie kwoty zamówienia...",
 		"retry": "Przelicz ponownie",
 		"errors": {
+			"MINIMUM_ORDER": "Wartość produktów po rabatach i z właściwym VAT jest niższa niż minimum {{minimum}}. Koszty dostawy nie wliczają się do minimum. Uzupełnij koszyk.",
 			"VAT_INVALID": "Nie potwierdzono NIP-UE. Sprawdź numer i jego zgodność z krajem dostawy lub skontaktuj się z nami.",
 			"VAT_UNAVAILABLE": "Weryfikacja VIES jest chwilowo niedostępna. Spróbuj ponownie lub skontaktuj się z nami e-mailowo.",
 			"MANUAL_QUOTE": "Ta dostawa wymaga indywidualnej wyceny. Prosimy o kontakt e-mailowy.",
 			"UK_MANUAL_QUOTE": "Wszystkie zamówienia do Wielkiej Brytanii, w tym Irlandii Północnej, obsługujemy wyłącznie przez e-mail. Prosimy o kontakt.",
 			"WEIGHT_LIMIT": "To zamówienie przekracza limit 30 kg. Zamówienie online jest niedostępne. Prosimy o bezpośredni kontakt e-mailowy w celu wyceny dostawy.",
 			"QUOTE_CHANGED": "Kwota zamówienia lub stawka VAT uległa zmianie. Przelicz zamówienie przed ponownym zatwierdzeniem.",
-			"QUOTE_UNAVAILABLE": "Nie udało się obliczyć zamówienia. Spróbuj ponownie."
+			"QUOTE_UNAVAILABLE": "Nie udało się obliczyć zamówienia. Spróbuj ponownie.",
+			"VARIANT_REQUIRED": "Wybierz numerację dla każdej pozycji naklejek, aby przejść dalej.",
+			"INVALID_VARIANT": "Wybrana numeracja jest nieprawidłowa. Wróć do koszyka i wybierz ją ponownie.",
+			"UNAVAILABLE_PRODUCT": "Produkt lub wybrana numeracja są obecnie niedostępne. Sprawdź koszyk.",
+			"INVALID_CART": "Nieprawidłowa zawartość koszyka lub przekroczony limit 10 000 sztuk na pozycję. Sprawdź koszyk."
 		}
 	},
 	"validation": {
