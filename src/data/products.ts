@@ -148,6 +148,7 @@ export const products: Product[] = [
 		name: 'stickersDisplay',
 		slug: 'aufkleber-kunststoffleiste',
 		price: 2.1,
+		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
 		// Provisional weight per pack, to be confirmed before production.
@@ -170,6 +171,7 @@ export const products: Product[] = [
 		name: 'stickersFrame',
 		slug: 'aufkleber-rahmen-schrankdisplay',
 		price: 2.69,
+		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
 		// Provisional weight per pack, to be confirmed before production.

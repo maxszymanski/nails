@@ -58,7 +58,7 @@ async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quan
 
 for (const lng of ['pl', 'en', 'de']) {
 	test(`minimum notice and submit button follow the quoted products, excluding shipping in ${lng}`, async () => {
-		for (const gross of [1499, 1500, 1501]) {
+		for (const gross of [999, 1000, 1001]) {
 			const { html, translations } = await renderOrderForm(lng, false, undefined, {
 				subtotalCents: gross - 200, productVatCents: 200, shippingCents: 490,
 				shippingVatCents: 78, vatCents: 278, vatRate: 19, discountCents: 500,
@@ -70,13 +70,13 @@ for (const lng of ['pl', 'en', 'de']) {
 			assert.ok(button.includes('disabled:text-grayscale-500'))
 			assert.ok(button.includes('disabled:hover:bg-grayscale-200'))
 			assert.ok(button.includes('disabled:cursor-not-allowed'))
-			assert.equal(button.includes('disabled=""'), gross < 1500)
-			assert.equal(button.includes('aria-describedby='), gross < 1500)
-			assert.equal(html.includes(translations.checkout.minimumShortfall.split('{{remaining}}')[0]), gross < 1500)
-			if (gross < 1500) {
+			assert.equal(button.includes('disabled=""'), gross < 1000)
+			assert.equal(button.includes('aria-describedby='), gross < 1000)
+			assert.equal(html.includes(translations.checkout.minimumShortfall.split('{{remaining}}')[0]), gross < 1000)
+			if (gross < 1000) {
 				const money = cents => new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' }).format(cents / 100)
 				assert.ok(html.includes(money(1)))
-				assert.ok(html.includes(money(1500)))
+				assert.ok(html.includes(money(1000)))
 			}
 		}
 	})

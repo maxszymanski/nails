@@ -58,7 +58,7 @@ const expectedSale = [4.25, 7.76, 4.25, 47.6, 59.5, 12.41]
 
 const stickerProducts = catalog.filter(product => product.variants)
 
-test('sticker catalog has two regular-priced packs with the approved photos and provisional weights', () => {
+test('sticker catalog applies 30% off both packs without changing base prices, photos or weights', () => {
 	assert.deepEqual(Array.from(stickerProducts, product => [product.id, product.sku, product.price]), [
 		[6, 'ind-stickers-display', 2.1], [7, 'ind-stickers-frame', 2.69],
 	])
@@ -69,9 +69,10 @@ test('sticker catalog has two regular-priced packs with the approved photos and 
 	for (const [index, product] of stickerProducts.entries()) {
 		assert.equal(product.inStock, true)
 		assert.equal(product.weightGrams, 5)
-		assert.equal(product.discount, undefined)
+		assert.equal(product.discount, 30)
 		assert.equal(getGermanGrossPrice(product.price), [2.5, 3.2][index])
-		assert.equal(getDiscountedPrice(product.price, product.discount), product.price)
+		assert.equal(getDiscountedPrice(product.price, product.discount), [1.47, 1.88][index])
+		assert.equal(getGermanGrossPrice(getDiscountedPrice(product.price, product.discount)), [1.75, 2.24][index])
 		assert.deepEqual(Array.from(product.images), images[index])
 		for (const image of product.images) assert.ok(existsSync(path.join(root, 'public', image)))
 	}
@@ -167,7 +168,9 @@ for (const lng of ['de', 'en', 'pl']) {
 				assert.ok(html.includes(renderToStaticMarkup(title)))
 				assert.ok(html.includes(renderToStaticMarkup(translations.products.details)))
 				assert.ok(!html.includes(renderToStaticMarkup(translations.products.add)))
-				assert.ok(!html.includes('<del'))
+				assert.ok(html.includes('<del'))
+				assert.ok(html.includes(getGermanGrossPrice(product.price).toFixed(2).replace('.', ',') + '€'))
+				assert.ok(html.includes(getGermanGrossPrice(getDiscountedPrice(product.price, product.discount)).toFixed(2).replace('.', ',') + '€'))
 			}
 			const params = Promise.resolve({ lng, slug: product.slug })
 			const html = renderToStaticMarkup(await detail.default({ params }))

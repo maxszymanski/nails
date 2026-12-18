@@ -43,14 +43,15 @@ const expectedGross = ['6.07', '11.08', '6.07', '95.19', '118.99', '17.73']
 const expectedSale = ['4.25', '7.76', '4.25', '47.60', '59.50', '12.41']
 const feed = parseFeed(productFeedXml())
 
-test('stickers publish two general products, not 35 variants, with regular prices matching checkout and JSON-LD', () => {
+test('stickers publish two general products with regular and 30% sale prices matching checkout and JSON-LD', () => {
 	for (const product of catalog.filter(product => product.variants)) {
 		const entries = feed.rss.channel.item.filter(item => item['g:id'] === product.sku)
 		assert.equal(entries.length, 1)
 		const item = entries[0]
 		const data = productStructuredData(product, 'de', translations.products.products[product.name], translations.products.description[product.name])
-		assert.equal(item['g:price'], `${data.offers.price} EUR`)
-		assert.equal(item['g:sale_price'], undefined)
+		assert.equal(item['g:price'], `${product.id === 6 ? '2.50' : '3.20'} EUR`)
+		assert.equal(item['g:sale_price'], `${product.id === 6 ? '1.75' : '2.24'} EUR`)
+		assert.equal(item['g:sale_price'], `${data.offers.price} EUR`)
 		assert.equal(item['g:link'], data.url)
 		assert.equal(item['g:availability'], 'in_stock')
 		for (const variant of product.variants) {

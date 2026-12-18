@@ -132,12 +132,12 @@ for (const lng of ['de', 'pl', 'en']) {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts')
 		const quote = calculateQuote(body.cart, 'DE')
 		body.expectedTotalCents = quote.totalCents
-		assert.equal(quote.totalCents, 2485)
+		assert.equal(quote.totalCents, 2014)
 		assert.equal(quote.totalWeightGrams, 60)
 		const api = harness()
 		const preview = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
 		assert.equal(preview.status, 200)
-		assert.equal((await preview.json()).quote.totalCents, 2485)
+		assert.equal((await preview.json()).quote.totalCents, 2014)
 		assert.equal((await api.post(body)).status, 200)
 		assert.equal(api.calls.length, 1)
 		for (const message of api.calls[0].emails) {
@@ -146,6 +146,10 @@ for (const lng of ['de', 'pl', 'en']) {
 			}
 			assert.ok(!message.html.includes('SKU:'))
 			assert.ok(!message.html.includes('ind-stickers-'))
+		}
+		for (const [index, message] of api.calls[0].emails.entries()) {
+			const money = cents => new Intl.NumberFormat(index === 0 ? 'de' : lng, { style: 'currency', currency: 'EUR' }).format(cents / 100)
+			for (const cents of [294, 441, 188, 549, 2014]) assert.ok(message.html.includes(money(cents)))
 		}
 		const german = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/de/translations.json'), 'utf8'))
 		assert.ok(api.calls[0].emails.find(message => message.to === environment.ORDER_OWNER_EMAIL).html.includes(german.products.numbering.label))
@@ -653,10 +657,10 @@ test('cart blocks the form below the minimum or above 30 kg and updates its prog
 		'./LogoLink': { __esModule: true, default: () => null },
 		'./CompatibleProducts': { __esModule: true, default: () => null },
 	})
-	for (const [count, blocked] of [[1001, true], [1000, false], [999, false], [1001, true], [3, false], [4, false], [1, false]]) {
+	for (const [count, blocked] of [[1001, true], [1000, false], [999, false], [1001, true], [2, false], [3, false], [1, false]]) {
 		quantity = count
 		const html = renderToStaticMarkup(React.createElement(CartModal))
-		const belowMinimum = count * 425 < 1500
+		const belowMinimum = count * 425 < 1000
 		assert.equal(continueButton.disabled, blocked || belowMinimum)
 		assert.ok(continueButton.restClass.includes('disabled:bg-grayscale-200'))
 		assert.ok(continueButton.restClass.includes('disabled:hover:bg-grayscale-200'))
@@ -670,7 +674,7 @@ test('cart blocks the form below the minimum or above 30 kg and updates its prog
 		assert.equal(html.includes('role="progressbar"'), belowMinimum)
 		if (belowMinimum) {
 			assert.ok(html.includes(`aria-valuenow="${count * 425}"`))
-			assert.ok(html.includes('aria-valuemax="1500"'))
+			assert.ok(html.includes('aria-valuemax="1000"'))
 		}
 	}
 })
@@ -934,12 +938,12 @@ test('accepts alphanumeric EU postcodes', async () => {
 })
 
 // Independent expectations for the agreed checkout configuration, not a tax-law audit.
-for (const cents of [1499, 1500, 1501]) {
+for (const cents of [999, 1000, 1001]) {
 	test(`minimum order boundary ${cents} cents excludes delivery and uses discounted prices`, async () => {
 		const product = { id: 0, name: 'nails', price: cents * 2 / 100, discount: 50, weightGrams: 30, inStock: true }
 		const overrides = { '@/src/data/products': { products: [product] } }
 		const { calculateQuote, getMinimumOrderShortfall, MINIMUM_ORDER_CENTS } = loadModule('src/lib/checkout.ts', overrides)
-		assert.equal(MINIMUM_ORDER_CENTS, 1500)
+		assert.equal(MINIMUM_ORDER_CENTS, 1000)
 		const body = order()
 		body.customer.country = 'QA'
 		body.cart.items = [{ id: 0, quantity: 1 }]
@@ -947,16 +951,16 @@ for (const cents of [1499, 1500, 1501]) {
 		assert.equal(quote.subtotalCents, cents)
 		assert.equal(quote.discountCents, cents)
 		assert.equal(quote.shippingCents, 2299)
-		assert.equal(getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents), Math.max(0, 1500 - cents))
+		assert.equal(getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents), Math.max(0, 1000 - cents))
 		Object.assign(body, { expectedTotalCents: quote.totalCents, expectedVatRate: 0 })
 		const api = harness({ overrides })
 		const preview = await api.quote({ cart: body.cart, delivery: { country: 'QA', isBusiness: false, vatId: '' } })
 		assert.equal(preview.status, 200)
 		const response = await api.post(body)
-		assert.equal(response.status, cents < 1500 ? 422 : 200)
-		if (cents < 1500) assert.equal((await response.json()).code, 'MINIMUM_ORDER')
-		assert.equal(api.calls.length, cents < 1500 ? 0 : 1)
-		if (cents < 1500) {
+		assert.equal(response.status, cents < 1000 ? 422 : 200)
+		if (cents < 1000) assert.equal((await response.json()).code, 'MINIMUM_ORDER')
+		assert.equal(api.calls.length, cents < 1000 ? 0 : 1)
+		if (cents < 1000) {
 			const unconfigured = harness({ overrides, env: {} })
 			assert.equal((await (await unconfigured.post(body)).json()).code, 'MINIMUM_ORDER')
 		}
@@ -966,8 +970,8 @@ for (const cents of [1499, 1500, 1501]) {
 test('minimum follows destination VAT and verified exemption, not German reference gross', async () => {
 	const api = harness({ fetch: async (url, options) => Response.json({ ...JSON.parse(options.body), valid: true }) })
 	const body = order()
-	body.cart.items = [{ id: 0, quantity: 1 }, { id: 1, quantity: 1 }, { id: 2, quantity: 1 }]
-	for (const [country, exempt, gross, allowed] of [['DE', false, 1626, true], ['PL', false, 1680, true], ['PL', true, 1366, false], ['QA', false, 1366, false]]) {
+	body.cart.items = [{ id: 0, quantity: 2 }, { id: 7, variantId: 'd16-d30', quantity: 1 }]
+	for (const [country, exempt, gross, allowed] of [['DE', false, 1074, true], ['PL', false, 1109, true], ['PL', true, 902, false], ['QA', false, 902, false]]) {
 		const delivery = { country, isBusiness: exempt, vatId: exempt ? 'PL1234567890' : '' }
 		Object.assign(body.customer, delivery, { companyName: exempt ? 'Test company' : '' })
 		const preview = await api.quote({ cart: body.cart, delivery })
@@ -983,10 +987,10 @@ test('minimum follows destination VAT and verified exemption, not German referen
 	}
 })
 
-test('German unit VAT rounding preserves the 14.99, 15.00 and 15.01 boundaries', async () => {
-	for (const extraCents of [0, 1, 2]) {
+test('German unit VAT rounding preserves the 9.99, 10.00 and 10.01 boundaries', async () => {
+	for (const extraCents of [1, 2, 3]) {
 		const overrides = { '@/src/data/products': { products: [
-			{ id: 0, name: 'nails', price: 12.60, weightGrams: 30, inStock: true },
+			{ id: 0, name: 'nails', price: 8.39, weightGrams: 30, inStock: true },
 			{ id: 1, name: 'magnetic', price: 0.01, weightGrams: 1, inStock: true },
 		] } }
 		const api = harness({ overrides })
@@ -994,11 +998,11 @@ test('German unit VAT rounding preserves the 14.99, 15.00 and 15.01 boundaries',
 		body.cart.items = [{ id: 0, quantity: 1 }, ...(extraCents ? [{ id: 1, quantity: extraCents }] : [])]
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', overrides)
 		const quote = calculateQuote(body.cart, 'DE')
-		assert.equal(quote.subtotalCents + quote.productVatCents, 1499 + extraCents)
+		assert.equal(quote.subtotalCents + quote.productVatCents, 998 + extraCents)
 		body.expectedTotalCents = quote.totalCents
 		const response = await api.post(body)
-		assert.equal(response.status, extraCents ? 200 : 422)
-		assert.equal(api.calls.length, extraCents ? 1 : 0)
+		assert.equal(response.status, extraCents > 1 ? 200 : 422)
+		assert.equal(api.calls.length, extraCents > 1 ? 1 : 0)
 	}
 })
 
@@ -1010,7 +1014,7 @@ test('minimum recalculates after changing quantities, removing products and retu
 		body.orderId = randomUUID()
 		body.cart.items = [{ id: 6, variantId: 'a01-a12', quantity }]
 		const quote = calculateQuote(body.cart, 'DE')
-		assert.equal(getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents), quantity < 6 ? 250 : 0)
+		assert.equal(getMinimumOrderShortfall(quote.subtotalCents + quote.productVatCents), quantity < 6 ? 125 : 0)
 		Object.assign(body, { expectedTotalCents: quote.totalCents, expectedVatRate: quote.vatRate })
 		assert.equal((await api.post(body)).status, quantity < 6 ? 422 : 200)
 	}
@@ -1085,7 +1089,7 @@ for (const [country, standardRate, prices, viesEligible] of auditDestinations) {
 				assert.equal(response.status, 200, `${mode}, ${totalWeightGrams} g`)
 				assert.deepEqual((await response.json()).quote, expected)
 				const accepted = await api.post(body)
-				if (subtotalCents + productVatCents < 1500) {
+				if (subtotalCents + productVatCents < 1000) {
 					assert.equal(accepted.status, 422)
 					assert.equal((await accepted.json()).code, 'MINIMUM_ORDER')
 					assert.equal(api.calls.length, 0)

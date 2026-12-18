@@ -19,7 +19,7 @@ export const EXPORT_COUNTRIES = Object.keys(VAT_RATES).filter(country => VAT_RAT
 
 const REST_OF_EUROPE = ['AL', 'AD', 'BA', 'ME', 'IS', 'XK', 'LI', 'MK', 'MD', 'NO', 'SM', 'RS', 'TR', 'UA', 'VA']
 export const MAX_SHIPPING_WEIGHT_GRAMS = 30000
-export const MINIMUM_ORDER_CENTS = 1500
+export const MINIMUM_ORDER_CENTS = 1000
 
 export function getMinimumOrderShortfall(productsGrossCents: number) {
 	return Math.max(0, MINIMUM_ORDER_CENTS - productsGrossCents)
