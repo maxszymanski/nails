@@ -63,7 +63,7 @@ test('sticker catalog applies 30% off both packs without changing base prices, p
 		[6, 'ind-stickers-display', 2.1], [7, 'ind-stickers-frame', 2.69],
 	])
 	const images = [
-		['/assets/frame/frame-nails-4.png', '/assets/display/display-nails.png', '/assets/display/display-nails-2.png', '/assets/display/display-nails-4.png'],
+		['/assets/display/display-stickers.png', '/assets/display/display-nails.png', '/assets/display/display-nails-2.png', '/assets/display/display-nails-4.png'],
 		['/assets/frame/frame-nails-3.png', '/assets/frame/frame-nails-4.png', '/assets/frame/frame-nails-2.png', '/assets/cabinet/cabinet-nails-2.png'],
 	]
 	for (const [index, product] of stickerProducts.entries()) {

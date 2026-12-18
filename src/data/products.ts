@@ -154,7 +154,7 @@ export const products: Product[] = [
 		// Provisional weight per pack, to be confirmed before production.
 		weightGrams: 5,
 		images: [
-			'/assets/frame/frame-nails-4.png',
+			'/assets/display/display-stickers.png',
 			'/assets/display/display-nails.png',
 			'/assets/display/display-nails-2.png',
 			'/assets/display/display-nails-4.png',
