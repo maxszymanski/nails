@@ -39,7 +39,7 @@ function ProductCard({ item, lng }: { item: Product; lng: string }) {
 				/>
 			</Link>
 			<div className="flex items-center gap-2 justify-between">
-				<h2 className={`text-xl leading-8 -tracking-[1%] text-grayscale-500 ${item.variants ? 'min-w-0 break-words' : 'truncate'}`}>
+				<h2 className="text-xl leading-8 -tracking-[1%] text-grayscale-500 truncate">
 					{t(`products.products.${item.name}`)}{' '}
 				</h2>
 				<div className="flex shrink-0 items-center gap-1">

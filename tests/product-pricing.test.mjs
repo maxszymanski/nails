@@ -171,6 +171,11 @@ for (const lng of ['de', 'en', 'pl']) {
 				assert.ok(html.includes('<del'))
 				assert.ok(html.includes(getGermanGrossPrice(product.price).toFixed(2).replace('.', ',') + '€'))
 				assert.ok(html.includes(getGermanGrossPrice(getDiscountedPrice(product.price, product.discount)).toFixed(2).replace('.', ',') + '€'))
+				if (component === ProductCard) {
+					const headingClass = html.match(/<h2 class="([^"]+)"/)?.[1]
+					assert.ok(headingClass?.split(' ').includes('truncate'))
+					assert.ok(!headingClass.includes('break-words'))
+				}
 			}
 			const params = Promise.resolve({ lng, slug: product.slug })
 			const html = renderToStaticMarkup(await detail.default({ params }))
