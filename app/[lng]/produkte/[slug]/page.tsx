@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }, parent: R
 		cabinet: '/og-image-frame.png',
 		frame: '/og-image-frame.png',
 		stickersDisplay: '/assets/display/display-stickers.png',
-		stickersFrame: '/assets/frame/frame-nails-3.png',
+		stickersFrame: '/assets/frame/frame-nails-4.png',
 	}[product.name]
 
 	return {

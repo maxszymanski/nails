@@ -64,7 +64,7 @@ test('sticker catalog applies 30% off both packs with approved photos and 2 g pa
 	])
 	const images = [
 		['/assets/display/display-stickers.png', '/assets/display/display-nails.png', '/assets/display/display-nails-2.png', '/assets/display/display-nails-4.png'],
-		['/assets/frame/frame-nails-3.png', '/assets/frame/frame-nails-4.png', '/assets/frame/frame-nails-2.png', '/assets/cabinet/cabinet-nails-2.png'],
+		['/assets/frame/frame-nails-4.png', '/assets/frame/frame-nails-3.png', '/assets/frame/frame-nails-2.png', '/assets/cabinet/cabinet-nails-2.png'],
 	]
 	for (const [index, product] of stickerProducts.entries()) {
 		assert.equal(product.inStock, true)

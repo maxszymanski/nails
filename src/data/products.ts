@@ -175,8 +175,8 @@ export const products: Product[] = [
 		googleProductCategory: '499897',
 		weightGrams: 2,
 		images: [
-			'/assets/frame/frame-nails-3.png',
 			'/assets/frame/frame-nails-4.png',
+			'/assets/frame/frame-nails-3.png',
 			'/assets/frame/frame-nails-2.png',
 			'/assets/cabinet/cabinet-nails-2.png',
 		],
