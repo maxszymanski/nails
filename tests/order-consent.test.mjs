@@ -13,7 +13,7 @@ import ts from 'typescript'
 const require = createRequire(import.meta.url)
 const root = fileURLToPath(new URL('../', import.meta.url))
 
-async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quantity: 1 }], quote) {
+async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quantity: 1 }], quote, country = 'DE') {
 	const translations = JSON.parse(readFileSync(path.join(root, `app/i18n/locales/${lng}/translations.json`), 'utf8'))
 	const i18n = i18next.createInstance()
 	await i18n.init({ lng, fallbackLng: false, defaultNS: 'translations', resources: { [lng]: { translations } } })
@@ -28,8 +28,8 @@ async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quan
 			if (name === 'react' && quote) return {
 				...require(name),
 				useState: initial => require(name).useState(initial === null ? {
-					key: `0:${JSON.stringify({ cart: { items }, delivery: { country: 'DE', isBusiness: false, vatId: '' } })}`,
-					country: 'DE', quote,
+					key: `0:${JSON.stringify({ cart: { items }, delivery: { country, isBusiness: false, vatId: '' } })}`,
+					country, quote,
 				} : initial),
 			}
 			if (name === '@/app/i18n/client') return { useT: () => ({ t: i18n.getFixedT(lng, 'translations'), i18n }) }
@@ -38,7 +38,7 @@ async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quan
 			if (name === '../stores/CartStore') return { useCartStore: selector => selector({ clearCart() {} }) }
 			if (name === 'react-hook-form') return { ...require(name), useForm: options => {
 				resolver = options.resolver
-				return require(name).useForm(options)
+				return require(name).useForm({ ...options, defaultValues: { ...options.defaultValues, country } })
 			} }
 			if (name.startsWith('@/') || name.startsWith('.')) {
 				const target = name.startsWith('@/') ? path.join(root, name.slice(2)) : path.resolve(path.dirname(filename), name)
@@ -57,12 +57,28 @@ async function renderOrderForm(lng, isSubmitting = false, items = [{ id: 0, quan
 }
 
 for (const lng of ['pl', 'en', 'de']) {
+	test(`new shipping destinations are localized and US checkout requires email in ${lng}`, async () => {
+		const { html } = await renderOrderForm(lng)
+		const select = html.match(/<select\b[^>]*id="country".*?<\/select>/s)?.[0]
+		assert.ok(select)
+		const names = new Intl.DisplayNames([lng], { type: 'region' })
+		for (const country of ['AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'CA', 'AU', 'NZ', 'JP', 'KR', 'SG', 'US']) {
+			assert.ok(select.includes(`value="${country}"`))
+			assert.ok(select.includes(names.of(country)))
+		}
+		const us = await renderOrderForm(lng, false, undefined, undefined, 'US')
+		assert.ok(us.html.includes(us.translations.checkout.errors.US_MANUAL_QUOTE))
+		assert.ok(us.html.includes('mailto:Iwon@iwonnaildisplay.de'))
+		assert.doesNotMatch(us.html, /<button\b[^>]*type="submit"/)
+		assert.doesNotMatch(us.html, /id="vatId"/)
+	})
+
 	test(`minimum notice and submit button follow the quoted products, excluding shipping in ${lng}`, async () => {
 		for (const gross of [999, 1000, 1001]) {
 			const { html, translations } = await renderOrderForm(lng, false, undefined, {
-				subtotalCents: gross - 200, productVatCents: 200, shippingCents: 490,
-				shippingVatCents: 78, vatCents: 278, vatRate: 19, discountCents: 500,
-				totalWeightGrams: 30, totalCents: gross + 490,
+				subtotalCents: gross - 200, productVatCents: 200, shippingCents: 519,
+				shippingVatCents: 83, vatCents: 283, vatRate: 19, discountCents: 500,
+				totalWeightGrams: 30, totalCents: gross + 519,
 			})
 			const button = html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]
 			assert.ok(button)

@@ -13,11 +13,13 @@ export const VAT_RATES = {
 	LV: 21, MT: 18, NL: 21, PL: 23, PT: 23, RO: 21, SE: 25, SI: 22, SK: 23,
 	CH: 0, AL: 0, AD: 0, BA: 0, ME: 0, IS: 0, XK: 0, LI: 0,
 	MK: 0, MD: 0, MC: 20, NO: 0, SM: 0, RS: 0, TR: 0, UA: 0, VA: 0, AE: 0, QA: 0,
+	SA: 0, KW: 0, BH: 0, OM: 0, CA: 0, AU: 0, NZ: 0, JP: 0, KR: 0, SG: 0,
 } as const
 
 export const EXPORT_COUNTRIES = Object.keys(VAT_RATES).filter(country => VAT_RATES[country as keyof typeof VAT_RATES] === 0)
 
 const REST_OF_EUROPE = ['AL', 'AD', 'BA', 'ME', 'IS', 'XK', 'LI', 'MK', 'MD', 'NO', 'SM', 'RS', 'TR', 'UA', 'VA']
+const ASIA_AND_GULF = ['AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'JP', 'KR', 'SG']
 export const MAX_SHIPPING_WEIGHT_GRAMS = 30000
 export const MINIMUM_ORDER_CENTS = 1000
 
@@ -25,13 +27,16 @@ export function getMinimumOrderShortfall(productsGrossCents: number) {
 	return Math.max(0, MINIMUM_ORDER_CENTS - productsGrossCents)
 }
 const SHIPPING_WEIGHT_LIMITS = [2000, 5000, 10000, 20000, MAX_SHIPPING_WEIGHT_GRAMS]
-// DHL Filialpreise: Paeckchen M up to 2 kg, Paket above 2 kg. Reviewed 2026-10-30.
+// DHL Filialpreise and country zones checked 2026-12-21: Paeckchen M up to 2 kg, Paket above.
 // https://www.dhl.de/de/privatkunden/pakete-versenden/weltweit-versenden/preise-international.html
 const SHIPPING_RATES = {
+	germany: [519, 769, 1049, 1899, 2399],
 	eu: [1199, 2049, 2549, 3149, 4849],
 	switzerland: [1699, 2999, 3799, 5199, 6599],
 	restOfEurope: [1999, 3299, 4099, 5599, 7099],
-	uaeQatar: [2299, 4899, 6499, 10399, 14499],
+	asiaAndGulf: [2299, 4899, 6499, 10399, 14499],
+	northAmerica: [2399, 5099, 8099, 14599, 21099],
+	oceania: [2499, 5899, 9999, 17999, 26699],
 }
 
 export function isExportCountry(country: string) {
@@ -80,6 +85,8 @@ export class CheckoutError extends Error {
 
 export function calculateQuote(cart: Cart, country: string, vatExempt = false): Quote {
 	if (country === 'GB') throw new CheckoutError('UK_MANUAL_QUOTE')
+	// DHL retail postage does not currently accept commercial goods to the US without a business contract.
+	if (country === 'US') throw new CheckoutError('US_MANUAL_QUOTE')
 	if (!Object.hasOwn(VAT_RATES, country)) throw new CheckoutError('MANUAL_QUOTE')
 	const validated = cartSchema.safeParse(cart)
 	if (!validated.success) throw new CheckoutError('INVALID_CART', 400)
@@ -113,11 +120,14 @@ export function calculateQuote(cart: Cart, country: string, vatExempt = false): 
 	// Match the rounded unit gross prices published on product pages and in the feed.
 	const productVatCents = country === 'DE' ? germanGrossCents - subtotalCents : Math.round(subtotalCents * vatRate / 100)
 	const productsGrossCents = subtotalCents + productVatCents
-	const shippingZone = country === 'CH' ? 'switzerland'
-		: country === 'AE' || country === 'QA' ? 'uaeQatar'
+	const shippingZone = country === 'DE' ? 'germany'
+		: country === 'CH' ? 'switzerland'
+		: ASIA_AND_GULF.includes(country) ? 'asiaAndGulf'
+		: country === 'CA' ? 'northAmerica'
+		: country === 'AU' || country === 'NZ' ? 'oceania'
 		: REST_OF_EUROPE.includes(country) ? 'restOfEurope' : 'eu'
-	const shippingCents = country === 'DE'
-		? (productsGrossCents >= 5000 ? 0 : 490)
+	const shippingCents = country === 'DE' && productsGrossCents >= 5000
+		? 0
 		: SHIPPING_RATES[shippingZone][weightBand]
 	// Delivery prices are final amounts: extract their VAT, do not add it again.
 	const shippingVatCents = shippingCents - Math.round(shippingCents * 100 / (100 + vatRate))

@@ -102,7 +102,7 @@ for (const lng of ['de', 'pl', 'en']) {
 		const body = order()
 		body.lng = lng
 		body.cart.items = [{ id: 0, quantity: 1 }, { id: 1, quantity: 1 }, { id: 2, quantity: 1 }]
-		body.expectedTotalCents = 2116
+		body.expectedTotalCents = 2145
 		const response = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
 		assert.equal(response.status, 200)
 		const { quote } = await response.json()
@@ -110,13 +110,13 @@ for (const lng of ['de', 'pl', 'en']) {
 		assert.equal(quote.productVatCents, 260)
 		assert.equal(quote.discountCents, 585)
 		assert.equal(quote.totalWeightGrams, 305)
-		assert.equal(quote.totalCents, 2116)
+		assert.equal(quote.totalCents, 2145)
 		const accepted = await api.post(body)
 		assert.equal(accepted.status, 200)
-		assert.equal((await accepted.json()).totalWithShipping, 21.16)
+		assert.equal((await accepted.json()).totalWithShipping, 21.45)
 		for (const [index, email] of api.calls[0].emails.entries()) {
 			const language = index === 0 ? 'de' : lng
-			for (const cents of [357, 652, 2116]) {
+			for (const cents of [357, 652, 2145]) {
 				assert.ok(email.html.includes(new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(cents / 100)))
 			}
 		}
@@ -132,12 +132,12 @@ for (const lng of ['de', 'pl', 'en']) {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts')
 		const quote = calculateQuote(body.cart, 'DE')
 		body.expectedTotalCents = quote.totalCents
-		assert.equal(quote.totalCents, 2014)
+		assert.equal(quote.totalCents, 2043)
 		assert.equal(quote.totalWeightGrams, 112)
 		const api = harness()
 		const preview = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
 		assert.equal(preview.status, 200)
-		assert.equal((await preview.json()).quote.totalCents, 2014)
+		assert.equal((await preview.json()).quote.totalCents, 2043)
 		assert.equal((await api.post(body)).status, 200)
 		assert.equal(api.calls.length, 1)
 		for (const message of api.calls[0].emails) {
@@ -149,7 +149,7 @@ for (const lng of ['de', 'pl', 'en']) {
 		}
 		for (const [index, message] of api.calls[0].emails.entries()) {
 			const money = cents => new Intl.NumberFormat(index === 0 ? 'de' : lng, { style: 'currency', currency: 'EUR' }).format(cents / 100)
-			for (const cents of [294, 441, 188, 549, 2014]) assert.ok(message.html.includes(money(cents)))
+			for (const cents of [294, 441, 188, 549, 2043]) assert.ok(message.html.includes(money(cents)))
 		}
 		const german = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/de/translations.json'), 'utf8'))
 		assert.ok(api.calls[0].emails.find(message => message.to === environment.ORDER_OWNER_EMAIL).html.includes(german.products.numbering.label))
@@ -249,8 +249,8 @@ test('rejects an invalid PayPal recipient before sending email', async () => {
 
 for (const [lng, country, rate, amount, button] of [
 	['pl', 'PL', 23, '29.55', 'Zapłać przez PayPal'],
-	['de', 'DE', 19, '21.90', 'Mit PayPal bezahlen'],
-	['en', 'DE', 19, '21.90', 'Pay with PayPal'],
+	['de', 'DE', 19, '22.19', 'Mit PayPal bezahlen'],
+	['en', 'DE', 19, '22.19', 'Pay with PayPal'],
 ]) {
 	test(`PayPal link in ${lng} includes recipient, server total, EUR and order number`, async () => {
 		const recipient = 'payments+shop@example.invalid'
@@ -284,7 +284,7 @@ for (const [lng, country, rate, amount, button] of [
 
 for (const [items, expected] of [
 	[[{ id: 4, quantity: 1 }], 59.50],
-	[[{ id: 0, quantity: 4 }], 21.90],
+	[[{ id: 0, quantity: 4 }], 22.19],
 	[[{ id: 1, quantity: 10 }, { id: 0, quantity: 2 }, { id: 2, quantity: 2 }], 94.60],
 	[[{ id: 1, quantity: 10 }, { id: 5, quantity: 2 }], 102.42],
 	[[{ id: 1, quantity: 5 }, { id: 5, quantity: 6 }, { id: 0, quantity: 3 }], 126.01],
@@ -444,7 +444,7 @@ test('browser retry identity survives remounts and persists no customer details'
 })
 
 for (const [country, rate, productVat, shippingVat, total] of [
-	['DE', 19, 68, 78, 915],
+	['DE', 19, 68, 83, 944],
 	['PL', 23, 82, 224, 1638],
 	['FI', 25.5, 91, 244, 1647],
 	['EE', 24, 86, 232, 1642],
@@ -466,7 +466,7 @@ for (const [country, rate, productVat, shippingVat, total] of [
 		assert.equal(quote.productVatCents, productVat)
 		assert.equal(quote.shippingVatCents, shippingVat)
 		assert.equal(quote.vatCents, productVat + shippingVat)
-		assert.equal(quote.shippingCents, country === 'DE' ? 490 : ['AE', 'QA'].includes(country) ? 2299 : 1199)
+		assert.equal(quote.shippingCents, country === 'DE' ? 519 : ['AE', 'QA'].includes(country) ? 2299 : 1199)
 		assert.equal(quote.totalCents, total)
 		const rejected = await api.post(body)
 		assert.equal(rejected.status, 422)
@@ -476,7 +476,8 @@ for (const [country, rate, productVat, shippingVat, total] of [
 }
 
 for (const [country, shipping] of [
-	['AE', 2299], ['QA', 2299], ['CH', 1699],
+	...['AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'JP', 'KR', 'SG'].map(country => [country, 2299]),
+	['CA', 2399], ['AU', 2499], ['NZ', 2499], ['CH', 1699],
 	...['AL', 'AD', 'BA', 'ME', 'IS', 'XK', 'LI', 'MK', 'MD', 'NO', 'SM', 'RS', 'TR', 'UA', 'VA'].map(country => [country, 1999]),
 ]) {
 	test(`does not use EU VIES for export orders to ${country}`, async () => {
@@ -568,7 +569,7 @@ for (const lng of ['pl', 'de', 'en']) {
 }
 
 test('German free shipping threshold uses gross products, including exactly 50 EUR', () => {
-	for (const [price, gross, shipping] of [[42.01, 4999, 490], [42.02, 5000, 0], [43, 5117, 0]]) {
+	for (const [price, gross, shipping] of [[42.01, 4999, 519], [42.02, 5000, 0], [43, 5117, 0]]) {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', {
 			'@/src/data/products': { products: [{ id: 0, price, weightGrams: 30, inStock: true }] },
 		})
@@ -579,7 +580,7 @@ test('German free shipping threshold uses gross products, including exactly 50 E
 })
 
 test('discounts apply before the German free shipping threshold and preserve cent boundaries', () => {
-	for (const [price, gross, shipping] of [[84.02, 4999, 490], [84.04, 5000, 0]]) {
+	for (const [price, gross, shipping] of [[84.02, 4999, 519], [84.04, 5000, 0]]) {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', {
 			'@/src/data/products': { products: [{ id: 0, price, discount: 50, weightGrams: 30, inStock: true }] },
 		})
@@ -591,8 +592,22 @@ test('discounts apply before the German free shipping threshold and preserve cen
 	const quote = calculateQuote({ items: [{ id: 3, quantity: 1 }] }, 'DE')
 	assert.equal(quote.subtotalCents, 4000)
 	assert.equal(quote.discountCents, 3999)
-	assert.equal(quote.shippingCents, 490)
-	assert.equal(quote.totalCents, 5250)
+	assert.equal(quote.shippingCents, 519)
+	assert.equal(quote.totalCents, 5279)
+})
+
+test('German branch tariffs include VAT and become free from 50 EUR after discounts in every weight band', () => {
+	for (const [weightGrams, rate, shippingVat] of [[2000, 519, 83], [5000, 769, 123], [10000, 1049, 167], [20000, 1899, 303], [30000, 2399, 383]]) {
+		for (const [price, expectedShipping] of [[84.02, rate], [84.04, 0]]) {
+			const { calculateQuote } = loadModule('src/lib/checkout.ts', {
+				'@/src/data/products': { products: [{ id: 0, price, discount: 50, weightGrams, inStock: true }] },
+			})
+			const quote = calculateQuote({ items: [{ id: 0, quantity: 1 }] }, 'DE')
+			assert.equal(quote.subtotalCents + quote.productVatCents, expectedShipping ? 4999 : 5000)
+			assert.equal(quote.shippingCents, expectedShipping)
+			assert.equal(quote.shippingVatCents, expectedShipping ? shippingVat : 0)
+		}
+	}
 })
 
 test('removing discounts restores base checkout prices and zero savings without a migration', () => {
@@ -618,10 +633,13 @@ test('a stale pre-discount order is requoted rather than charging the old amount
 })
 
 for (const [countries, prices] of [
+	[['DE'], [519, 769, 1049, 1899, 2399]],
 	[['AT', 'BE', 'BG', 'CY', 'CZ', 'DK', 'EE', 'GR', 'ES', 'FI', 'FR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'MC'], [1199, 2049, 2549, 3149, 4849]],
 	[['CH'], [1699, 2999, 3799, 5199, 6599]],
 	[['AL', 'AD', 'BA', 'ME', 'IS', 'XK', 'LI', 'MK', 'MD', 'NO', 'SM', 'RS', 'TR', 'UA', 'VA'], [1999, 3299, 4099, 5599, 7099]],
-	[['AE', 'QA'], [2299, 4899, 6499, 10399, 14499]],
+	[['AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'JP', 'KR', 'SG'], [2299, 4899, 6499, 10399, 14499]],
+	[['CA'], [2399, 5099, 8099, 14599, 21099]],
+	[['AU', 'NZ'], [2499, 5899, 9999, 17999, 26699]],
 ]) {
 	test(`shipping weight boundaries and final prices for ${countries.join(', ')}`, () => {
 		for (const [weightGrams, band] of [[1, 0], [1999, 0], [2000, 0], [2001, 1], [4999, 1], [5000, 1], [5001, 2], [9999, 2], [10000, 2], [10001, 3], [19999, 3], [20000, 3], [20001, 4], [29999, 4], [30000, 4]]) {
@@ -695,7 +713,7 @@ test('all destinations including Germany accept exactly 30 kg and block heavier 
 	}
 })
 
-for (const country of ['DE', 'PL', 'CH', 'NO', 'MC', 'AE', 'QA']) {
+for (const country of ['DE', 'PL', 'CH', 'NO', 'MC', 'AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'CA', 'AU', 'NZ', 'JP', 'KR', 'SG']) {
 	test(`quote and order APIs block above the DHL limit to ${country} before VIES or email`, async () => {
 		const api = harness()
 		const body = order()
@@ -767,6 +785,27 @@ test('old delivery prices cannot be submitted after a shipping price change', as
 	assert.equal(api.calls.length, 0)
 })
 
+for (const [country, oldTotal, shipping] of [['DE', 2190, 519], ['AE', 3427, 2299], ['QA', 3427, 2299]]) {
+	test(`old shipping quotes to ${country} require a refresh before email and payment details`, async () => {
+		const api = harness()
+		const body = order()
+		body.cart.items = [{ id: 0, quantity: 4 }]
+		Object.assign(body.customer, { country })
+		Object.assign(body, { expectedTotalCents: oldTotal, expectedVatRate: country === 'DE' ? 19 : 0 })
+		const rejected = await api.post(body)
+		assert.equal(rejected.status, 409)
+		assert.equal((await rejected.json()).code, 'QUOTE_CHANGED')
+		assert.equal(api.calls.length, 0)
+		const response = await api.quote({ cart: body.cart, delivery: { country, isBusiness: false, vatId: '' } })
+		assert.equal(response.status, 200)
+		const { quote } = await response.json()
+		assert.equal(quote.shippingCents, shipping)
+		body.expectedTotalCents = quote.totalCents
+		assert.equal((await api.post(body)).status, 200)
+		assert.equal(api.calls.length, 1)
+	})
+}
+
 for (const price of [0, 0.01, -1]) {
 	test(`rejects catalog subtotal ${price} before delivery or VAT`, () => {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts', {
@@ -776,7 +815,7 @@ for (const price of [0, 0.01, -1]) {
 	})
 }
 
-for (const country of ['US', 'RU', 'BY', 'OTHER']) {
+for (const country of ['RU', 'BY', 'OTHER']) {
 	test(`requires manual quotes for unsupported destinations: ${country}`, async () => {
 		const api = harness()
 		const body = order()
@@ -811,6 +850,23 @@ test('all UK orders require email regardless of value, weight, postcode or custo
 			for (const response of [await api.quote({ cart: body.cart, delivery }), await api.post(body)]) {
 				assert.equal(response.status, 422)
 				assert.equal((await response.json()).code, 'UK_MANUAL_QUOTE')
+			}
+		}
+		assert.equal(api.calls.length, 0)
+	}
+})
+
+test('all US orders require individual shipping arrangements before VIES or email', async () => {
+	for (const isBusiness of [false, true]) {
+		const api = harness({ fetch: async () => assert.fail('No network lookup for US orders') })
+		const body = order()
+		const delivery = { country: 'US', isBusiness, vatId: isBusiness ? 'US123456789' : '' }
+		Object.assign(body.customer, delivery, { zipCode: '10001', companyName: isBusiness ? 'US company' : '' })
+		for (const items of [[{ id: 0, quantity: 1 }], [{ id: 4, quantity: 3 }], [{ id: 4, quantity: 15 }]]) {
+			body.cart.items = items
+			for (const response of [await api.quote({ cart: body.cart, delivery }), await api.post(body)]) {
+				assert.equal(response.status, 422)
+				assert.equal((await response.json()).code, 'US_MANUAL_QUOTE')
 			}
 		}
 		assert.equal(api.calls.length, 0)
@@ -1053,12 +1109,14 @@ test('minimum recalculates after changing quantities, removing products and retu
 const auditDestinations = [
 	...Object.entries({ AT: 20, BE: 21, BG: 20, CY: 19, CZ: 21, DK: 25, EE: 24, GR: 24, ES: 21, FI: 25.5, FR: 20, HR: 25, HU: 27, IE: 23, IT: 22, LT: 21, LU: 17, LV: 21, MT: 18, NL: 21, PL: 23, PT: 23, RO: 21, SE: 25, SI: 22, SK: 23 })
 		.map(([country, rate]) => [country, rate, [1199, 2049, 2549, 3149, 4849], true]),
-	['DE', 19, null, false],
+	['DE', 19, [519, 769, 1049, 1899, 2399], false],
 	['CH', 0, [1699, 2999, 3799, 5199, 6599], false],
 	...['AL', 'AD', 'BA', 'ME', 'IS', 'XK', 'LI', 'MK', 'MD', 'NO', 'SM', 'RS', 'TR', 'UA', 'VA']
 		.map(country => [country, 0, [1999, 3299, 4099, 5599, 7099], false]),
 	['MC', 20, [1199, 2049, 2549, 3149, 4849], true],
-	...['AE', 'QA'].map(country => [country, 0, [2299, 4899, 6499, 10399, 14499], false]),
+	...['AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'JP', 'KR', 'SG'].map(country => [country, 0, [2299, 4899, 6499, 10399, 14499], false]),
+	['CA', 0, [2399, 5099, 8099, 14599, 21099], false],
+	...['AU', 'NZ'].map(country => [country, 0, [2499, 5899, 9999, 17999, 26699], false]),
 ]
 
 function roundFraction(numerator, denominator) {
@@ -1095,7 +1153,7 @@ for (const [country, standardRate, prices, viesEligible] of auditDestinations) {
 				const productVatCents = country === 'DE'
 					? items.reduce((sum, item) => sum + [68, 124, 68, 760, 950, 198][item.id] * item.quantity, 0)
 					: roundFraction(subtotalCents * (vatRate * 10), 1000)
-				const shippingCents = country === 'DE' ? (subtotalCents + productVatCents >= 5000 ? 0 : 490) : prices[band]
+				const shippingCents = country === 'DE' && subtotalCents + productVatCents >= 5000 ? 0 : prices[band]
 				const shippingVatCents = shippingCents - roundFraction(shippingCents * 1000, 1000 + vatRate * 10)
 				const expected = {
 					totalWeightGrams, subtotalCents, productVatCents, shippingCents, shippingVatCents,

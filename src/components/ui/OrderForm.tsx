@@ -91,7 +91,7 @@ function OrderForm({
 	})
 	const [country, isBusiness, vatId] = useWatch({ control, name: ['country', 'isBusiness', 'vatId'] })
 	const exportCountry = isExportCountry(country)
-	const acceptsVatId = !exportCountry && country !== 'GB'
+	const acceptsVatId = !exportCountry && country !== 'GB' && country !== 'US'
 	const quoteVatId =
 		isBusiness && acceptsVatId && country !== 'DE'
 			? vatId
@@ -112,15 +112,16 @@ function OrderForm({
 	const minimumShortfall = getMinimumOrderShortfall(productsGrossCents)
 	const toFreeShipping = Math.max(0, 5000 - productsGrossCents)
 	const freeShippingProgress = Math.min(100, (productsGrossCents / 5000) * 100)
-	const errorCode = country === 'GB' ? 'UK_MANUAL_QUOTE' : currentResult?.code
+	const errorCode = country === 'GB' ? 'UK_MANUAL_QUOTE' : country === 'US' ? 'US_MANUAL_QUOTE' : currentResult?.code
 	const manualQuote =
 		country === 'OTHER' ||
 		errorCode === 'MANUAL_QUOTE' ||
 		errorCode === 'WEIGHT_LIMIT' ||
-		errorCode === 'UK_MANUAL_QUOTE'
+		errorCode === 'UK_MANUAL_QUOTE' ||
+		errorCode === 'US_MANUAL_QUOTE'
 	const errorMessage = (code?: string) =>
 		t(
-			`checkout.errors.${['VAT_INVALID', 'VAT_UNAVAILABLE', 'MANUAL_QUOTE', 'WEIGHT_LIMIT', 'QUOTE_CHANGED', 'UK_MANUAL_QUOTE', 'VARIANT_REQUIRED', 'INVALID_VARIANT', 'UNAVAILABLE_PRODUCT', 'INVALID_CART', 'MINIMUM_ORDER'].includes(code || '') ? code : 'QUOTE_UNAVAILABLE'}`,
+			`checkout.errors.${['VAT_INVALID', 'VAT_UNAVAILABLE', 'MANUAL_QUOTE', 'WEIGHT_LIMIT', 'QUOTE_CHANGED', 'UK_MANUAL_QUOTE', 'US_MANUAL_QUOTE', 'VARIANT_REQUIRED', 'INVALID_VARIANT', 'UNAVAILABLE_PRODUCT', 'INVALID_CART', 'MINIMUM_ORDER'].includes(code || '') ? code : 'QUOTE_UNAVAILABLE'}`,
 			{ minimum: money(MINIMUM_ORDER_CENTS) },
 		)
 
@@ -166,7 +167,7 @@ function OrderForm({
 			const payload = {
 				customer: {
 					...data,
-					vatId: data.isBusiness && !isExportCountry(data.country) && data.country !== 'GB' ? data.vatId : '',
+					vatId: data.isBusiness && !isExportCountry(data.country) && data.country !== 'GB' && data.country !== 'US' ? data.vatId : '',
 					companyName: data.isBusiness ? data.companyName : '',
 				},
 				cart: { items: [...cartInformation.items].sort((a, b) => cartItemKey(a).localeCompare(cartItemKey(b))) },
@@ -232,7 +233,7 @@ function OrderForm({
 					{...register('country')}
 					disabled={isSubmitting}
 					className="w-full min-w-0 border border-grayscale-200 rounded-lg px-3 py-3 bg-white">
-					{[...Object.keys(VAT_RATES), 'GB']
+					{[...Object.keys(VAT_RATES), 'GB', 'US']
 						.sort((a, b) => (countryNames.of(a) || a).localeCompare(countryNames.of(b) || b, lng))
 						.map(code => (
 							<option key={code} value={code}>

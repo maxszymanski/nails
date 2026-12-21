@@ -11,13 +11,14 @@ import ts from 'typescript'
 const require = createRequire(import.meta.url)
 const root = fileURLToPath(new URL('../', import.meta.url))
 
-function loadModule(relativePath, translations) {
+function loadModule(relativePath, translations, overrides = {}) {
 	const filename = path.join(root, relativePath)
 	const compiled = ts.transpileModule(readFileSync(filename, 'utf8'), {
 		compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 	}).outputText
 	const exports = {}
 	const localRequire = name => {
+		if (Object.hasOwn(overrides, name)) return overrides[name]
 		if (name === '@/app/i18n') return {
 			getT: async () => ({ t: (key, options) => {
 				const value = key.split('.').reduce((copy, part) => copy?.[part], translations)
@@ -26,8 +27,8 @@ function loadModule(relativePath, translations) {
 				return typeof value === 'string' ? value.replace(/\{\{(\w+)\}\}/g, (_, key) => String(options?.[key] ?? '{{' + key + '}}')) : value
 			} }),
 		}
-		if (name.startsWith('@/')) return loadModule(`${name.slice(2)}${name.endsWith('/Pill') ? '.tsx' : '.ts'}`, translations)
-		if (name.startsWith('./')) return loadModule(path.relative(root, path.resolve(path.dirname(filename), name + '.tsx')), translations)
+		if (name.startsWith('@/')) return loadModule(`${name.slice(2)}${name.endsWith('/Pill') ? '.tsx' : '.ts'}`, translations, overrides)
+		if (name.startsWith('./')) return loadModule(path.relative(root, path.resolve(path.dirname(filename), name + '.tsx')), translations, overrides)
 		return require(name)
 	}
 	vm.runInNewContext(`(function(require, exports) { ${compiled}\n })`, { URL }, { filename })(localRequire, exports)
@@ -36,9 +37,29 @@ function loadModule(relativePath, translations) {
 
 const german = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/de/translations.json'), 'utf8')).shippingPayment
 const markup = value => renderToStaticMarkup(value)
-const countries = new Map([[1, 'DE'], [2, 'PL'], [3, 'CH'], [4, 'NO'], [5, 'AE']])
+const countries = new Map([[1, ['DE']], [2, ['PL', 'MC']], [3, ['CH']], [4, ['NO']], [5, ['AE', 'QA', 'SA', 'KW', 'BH', 'OM', 'JP', 'KR', 'SG']], [6, ['CA']], [7, ['AU', 'NZ']]])
 
 for (const lng of ['de', 'en', 'pl']) {
+	test('shipping tables and FAQ use the approved branch tariffs in ' + lng, () => {
+		const translations = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/' + lng + '/translations.json'), 'utf8'))
+		const expected = [
+			[519, 769, 1049, 1899, 2399],
+			[1199, 2049, 2549, 3149, 4849],
+			[1699, 2999, 3799, 5199, 6599],
+			[1999, 3299, 4099, 5599, 7099],
+			[2299, 4899, 6499, 10399, 14499],
+			[2399, 5099, 8099, 14599, 21099],
+			[2499, 5899, 9999, 17999, 26699],
+		]
+		const rates = translations.shippingPayment.sections.flatMap(section => section.blocks.filter(block => block.type === 'rates'))
+		assert.deepEqual(rates.map(block => block.rows.map(row => row.cents)), expected)
+		for (const block of rates) assert.deepEqual(block.rows.map(row => row.weight), [2, 5, 10, 20, 30])
+		const faq = translations.faqItems.find(item => item.answer.includes('266,99') || item.answer.includes('266.99'))
+		assert.ok(faq)
+		const prices = faq.answer.match(/\d+[,.]\d{2}/g).map(value => Math.round(Number(value.replace(',', '.')) * 100))
+		assert.deepEqual(prices, expected.flat())
+	})
+
 	test('FAQ explains the same minimum without changing existing answers in ' + lng, async () => {
 		const translations = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/' + lng + '/translations.json'), 'utf8'))
 		const { MINIMUM_ORDER_CENTS } = loadModule('src/lib/checkout.ts', translations)
@@ -66,14 +87,14 @@ for (const lng of ['de', 'en', 'pl']) {
 		const html = markup(await page.default({ params }))
 		assert.ok(html.includes(markup(translations.checkout.minimumPolicy.replace('{{minimum}}', new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' }).format(MINIMUM_ORDER_CENTS / 100)))))
 		assert.doesNotMatch(html, /\{\{minimum\}\}/)
-		assert.equal(copy.sections.length, 13)
+		assert.equal(copy.sections.length, 15)
 		assert.equal((html.match(/<h1\b/g) || []).length, 1)
-		assert.equal((html.match(/<h2 class="text-\[32px\] leading-10"/g) || []).length, 13)
+		assert.equal((html.match(/<h2 class="text-\[32px\] leading-10"/g) || []).length, 15)
 		assert.equal((html.match(/<h3 class="text-xl leading-8 pt-10"/g) || []).length, 1)
-		assert.equal((html.match(/<table\b/g) || []).length, 5)
-		assert.equal((html.match(/<caption class="sr-only"/g) || []).length, 5)
-		assert.equal((html.match(/scope="col"/g) || []).length, 10)
-		assert.equal((html.match(/scope="row"/g) || []).length, 21)
+		assert.equal((html.match(/<table\b/g) || []).length, 7)
+		assert.equal((html.match(/<caption class="sr-only"/g) || []).length, 7)
+		assert.equal((html.match(/scope="col"/g) || []).length, 14)
+		assert.equal((html.match(/scope="row"/g) || []).length, 35)
 		assert.doesNotMatch(JSON.stringify(copy), /\[(?:ZU |DO |TO BE )/)
 		for (const [index, section] of copy.sections.entries()) {
 			assert.ok(section.title.startsWith((index + 1) + '. '))
@@ -90,11 +111,15 @@ for (const lng of ['de', 'en', 'pl']) {
 				if (block.type === 'rates') {
 					assert.deepEqual(block.rows, german.sections[index].blocks.find(item => item.type === 'rates').rows)
 					for (const row of block.rows) {
-						const quantity = index === 1 ? 1 : Math.floor(row.weight * 1000 / products[0].weightGrams)
+						const quantity = Math.floor(row.weight * 1000 / products[0].weightGrams)
 						const cart = { items: [{ id: products[0].id, quantity }] }
-						assert.equal(calculateQuote(cart, countries.get(index)).shippingCents, row.cents)
-						if (index === 2) assert.equal(calculateQuote(cart, 'MC').shippingCents, row.cents)
-						if (index === 5) assert.equal(calculateQuote(cart, 'QA').shippingCents, row.cents)
+						const quote = index === 1
+							? loadModule('src/lib/checkout.ts', translations, {
+								'@/src/data/products': { products: [{ id: 0, price: 10, weightGrams: row.weight * 1000, inStock: true }] },
+							}).calculateQuote({ items: [{ id: 0, quantity: 1 }] }, 'DE')
+							: calculateQuote(cart, countries.get(index)[0])
+						assert.equal(quote.shippingCents, row.cents)
+						for (const country of countries.get(index).slice(1)) assert.equal(calculateQuote(cart, country).shippingCents, row.cents)
 						assert.ok(html.includes(markup(new Intl.NumberFormat(lng, { style: 'currency', currency: 'EUR' }).format(row.cents / 100))))
 						assert.ok(html.includes(copy.upTo.replace('{{weight}}', String(row.weight))))
 					}

@@ -1108,8 +1108,24 @@
 						"type": "rates",
 						"rows": [
 							{
+								"weight": 2,
+								"cents": 519
+							},
+							{
+								"weight": 5,
+								"cents": 769
+							},
+							{
+								"weight": 10,
+								"cents": 1049
+							},
+							{
+								"weight": 20,
+								"cents": 1899
+							},
+							{
 								"weight": 30,
-								"cents": 490
+								"cents": 2399
 							}
 						],
 						"vatIncluded": true
@@ -1232,8 +1248,12 @@
 				]
 			},
 			{
-				"title": "6. Shipping costs to the United Arab Emirates and Qatar",
+				"title": "6. Shipping costs to Asia and the Gulf countries (DHL zone 7)",
 				"blocks": [
+					{
+						"type": "paragraph",
+						"text": "These prices apply to deliveries to the United Arab Emirates, Qatar, Saudi Arabia, Kuwait, Bahrain, Oman, Japan, South Korea and Singapore."
+					},
 					{
 						"type": "rates",
 						"rows": [
@@ -1266,11 +1286,83 @@
 				]
 			},
 			{
-				"title": "7. Deliveries to the United Kingdom",
+				"title": "7. Shipping costs to Canada (DHL zone 5)",
+				"blocks": [
+					{
+						"type": "rates",
+						"rows": [
+							{
+								"weight": 2,
+								"cents": 2399
+							},
+							{
+								"weight": 5,
+								"cents": 5099
+							},
+							{
+								"weight": 10,
+								"cents": 8099
+							},
+							{
+								"weight": 20,
+								"cents": 14599
+							},
+							{
+								"weight": 30,
+								"cents": 21099
+							}
+						]
+					},
+					{
+						"type": "paragraph",
+						"text": "Deliveries to these countries may incur additional import duties, taxes or customs fees."
+					}
+				]
+			},
+			{
+				"title": "8. Shipping costs to Australia and New Zealand (DHL zone 8)",
+				"blocks": [
+					{
+						"type": "rates",
+						"rows": [
+							{
+								"weight": 2,
+								"cents": 2499
+							},
+							{
+								"weight": 5,
+								"cents": 5899
+							},
+							{
+								"weight": 10,
+								"cents": 9999
+							},
+							{
+								"weight": 20,
+								"cents": 17999
+							},
+							{
+								"weight": 30,
+								"cents": 26699
+							}
+						]
+					},
+					{
+						"type": "paragraph",
+						"text": "Deliveries to these countries may incur additional import duties, taxes or customs fees."
+					}
+				]
+			},
+			{
+				"title": "9. Deliveries to the United Kingdom and USA",
 				"blocks": [
 					{
 						"type": "paragraph",
 						"text": "Orders to the United Kingdom, including Northern Ireland, are handled exclusively upon request by email."
+					},
+					{
+						"type": "paragraph",
+						"text": "Orders to the USA require an individual shipping quote due to current DHL restrictions on commercial goods. Please contact us by email."
 					},
 					{
 						"type": "paragraph",
@@ -1286,7 +1378,7 @@
 				]
 			},
 			{
-				"title": "8. Worldwide shipping and special enquiries",
+				"title": "10. Worldwide shipping and special enquiries",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1314,7 +1406,7 @@
 				]
 			},
 			{
-				"title": "9. Processing time",
+				"title": "11. Processing time",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1333,7 +1425,7 @@
 				]
 			},
 			{
-				"title": "10. Delivery times",
+				"title": "12. Delivery times",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1350,7 +1442,7 @@
 				]
 			},
 			{
-				"title": "11. Payment methods",
+				"title": "13. Payment methods",
 				"blocks": [
 					{
 						"type": "heading",
@@ -1390,7 +1482,7 @@
 				]
 			},
 			{
-				"title": "12. Customs fees and import duties",
+				"title": "14. Customs fees and import duties",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1420,7 +1512,7 @@
 				]
 			},
 			{
-				"title": "13. Contact for shipping and payment enquiries",
+				"title": "15. Contact for shipping and payment enquiries",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1898,7 +1990,7 @@
 		},
 		{
 			"title": "What are the shipping costs?",
-			"answer": "Germany: €4.90 including VAT, free for product orders of €50 or more including VAT (up to 30 kg). Poland and other EU countries except Germany, plus Monaco: up to 2 kg – €11.99, up to 5 kg – €20.49, up to 10 kg – €25.49, up to 20 kg – €31.49, up to 30 kg – €48.49. Switzerland: up to 2 kg – €16.99, up to 5 kg – €29.99, up to 10 kg – €37.99, up to 20 kg – €51.99, up to 30 kg – €65.99. Other supported European countries: up to 2 kg – €19.99, up to 5 kg – €32.99, up to 10 kg – €40.99, up to 20 kg – €55.99, up to 30 kg – €70.99. United Arab Emirates and Qatar: up to 2 kg – €22.99, up to 5 kg – €48.99, up to 10 kg – €64.99, up to 20 kg – €103.99, up to 30 kg – €144.99. These are final shipping prices; any import charges are not included. Orders exceeding the weight limit require email contact. All orders to the United Kingdom, including Northern Ireland, are handled exclusively by email. Deliveries to countries not listed in the form require an individual quote. Please contact us directly: Iwon@iwonnaildisplay.de."
+			"answer": "Germany: up to 2 kg – €5.19, up to 5 kg – €7.69, up to 10 kg – €10.49, up to 20 kg – €18.99, up to 30 kg – €23.99, all including VAT. Free shipping for product orders of €50 or more including VAT after discounts (up to 30 kg). Poland and other EU countries except Germany, plus Monaco: up to 2 kg – €11.99, up to 5 kg – €20.49, up to 10 kg – €25.49, up to 20 kg – €31.49, up to 30 kg – €48.49. Switzerland: up to 2 kg – €16.99, up to 5 kg – €29.99, up to 10 kg – €37.99, up to 20 kg – €51.99, up to 30 kg – €65.99. Other supported European countries: up to 2 kg – €19.99, up to 5 kg – €32.99, up to 10 kg – €40.99, up to 20 kg – €55.99, up to 30 kg – €70.99. United Arab Emirates, Qatar, Saudi Arabia, Kuwait, Bahrain, Oman, Japan, South Korea and Singapore (DHL zone 7): up to 2 kg – €22.99, up to 5 kg – €48.99, up to 10 kg – €64.99, up to 20 kg – €103.99, up to 30 kg – €144.99. Canada (DHL zone 5): up to 2 kg – €23.99, up to 5 kg – €50.99, up to 10 kg – €80.99, up to 20 kg – €145.99, up to 30 kg – €210.99. Australia and New Zealand (DHL zone 8): up to 2 kg – €24.99, up to 5 kg – €58.99, up to 10 kg – €99.99, up to 20 kg – €179.99, up to 30 kg – €266.99. These are final shipping prices; any import charges are not included. Orders exceeding the weight limit require email contact. All orders to the United Kingdom, including Northern Ireland, and the USA are handled exclusively by email. Deliveries to countries not listed in the form require an individual quote. Please contact us directly: Iwon@iwonnaildisplay.de."
 		},
 		{
 			"title": "Are there any variations from the product description?",
@@ -1978,6 +2070,7 @@
 			"VAT_UNAVAILABLE": "VIES verification is temporarily unavailable. Please try again or contact us by email.",
 			"MANUAL_QUOTE": "This delivery requires an individual quote. Please contact us by email.",
 			"UK_MANUAL_QUOTE": "All orders to the United Kingdom, including Northern Ireland, are handled exclusively by email. Please contact us.",
+			"US_MANUAL_QUOTE": "Orders to the USA require an individual shipping quote due to current DHL restrictions on commercial goods. Please contact us by email.",
 			"WEIGHT_LIMIT": "This order exceeds the 30 kg limit. Online ordering is unavailable. Please contact us directly by email for a shipping quote.",
 			"QUOTE_CHANGED": "The order amount or VAT rate has changed. Recalculate before confirming your order again.",
 			"QUOTE_UNAVAILABLE": "Your order could not be calculated. Please try again.",

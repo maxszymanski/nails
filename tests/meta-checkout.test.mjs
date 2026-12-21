@@ -150,7 +150,7 @@ test('Meta sticker imports stay unselected, can be completed in the cart, and re
 		assert.equal(harness.useCartStore.getState().setVariant(6, undefined, 'b01-b12'), true)
 		assert.equal(harness.useCartStore.getState().setVariant(7, undefined, 'c76-c90'), true)
 		const items = harness.useCartStore.getState().items.map(({ id, quantity, variantId }) => ({ id, quantity, variantId }))
-		assert.equal(calculateQuote({ items }, 'DE').totalCents, 1463)
+		assert.equal(calculateQuote({ items }, 'DE').totalCents, 1492)
 	}
 })
 

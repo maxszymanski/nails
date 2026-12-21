@@ -1106,8 +1106,24 @@
 						"type": "rates",
 						"rows": [
 							{
+								"weight": 2,
+								"cents": 519
+							},
+							{
+								"weight": 5,
+								"cents": 769
+							},
+							{
+								"weight": 10,
+								"cents": 1049
+							},
+							{
+								"weight": 20,
+								"cents": 1899
+							},
+							{
 								"weight": 30,
-								"cents": 490
+								"cents": 2399
 							}
 						],
 						"vatIncluded": true
@@ -1230,8 +1246,12 @@
 				]
 			},
 			{
-				"title": "6. Koszty wysyłki do Zjednoczonych Emiratów Arabskich i Kataru",
+				"title": "6. Koszty wysyłki do Azji i krajów Zatoki Perskiej (strefa DHL 7)",
 				"blocks": [
+					{
+						"type": "paragraph",
+						"text": "Te ceny dotyczą dostaw do Zjednoczonych Emiratów Arabskich, Kataru, Arabii Saudyjskiej, Kuwejtu, Bahrajnu, Omanu, Japonii, Korei Południowej i Singapuru."
+					},
 					{
 						"type": "rates",
 						"rows": [
@@ -1264,11 +1284,83 @@
 				]
 			},
 			{
-				"title": "7. Dostawy do Zjednoczonego Królestwa",
+				"title": "7. Koszty wysyłki do Kanady (strefa DHL 5)",
+				"blocks": [
+					{
+						"type": "rates",
+						"rows": [
+							{
+								"weight": 2,
+								"cents": 2399
+							},
+							{
+								"weight": 5,
+								"cents": 5099
+							},
+							{
+								"weight": 10,
+								"cents": 8099
+							},
+							{
+								"weight": 20,
+								"cents": 14599
+							},
+							{
+								"weight": 30,
+								"cents": 21099
+							}
+						]
+					},
+					{
+						"type": "paragraph",
+						"text": "W przypadku dostaw do tych krajów mogą wystąpić dodatkowe należności importowe, podatki lub opłaty celne."
+					}
+				]
+			},
+			{
+				"title": "8. Koszty wysyłki do Australii i Nowej Zelandii (strefa DHL 8)",
+				"blocks": [
+					{
+						"type": "rates",
+						"rows": [
+							{
+								"weight": 2,
+								"cents": 2499
+							},
+							{
+								"weight": 5,
+								"cents": 5899
+							},
+							{
+								"weight": 10,
+								"cents": 9999
+							},
+							{
+								"weight": 20,
+								"cents": 17999
+							},
+							{
+								"weight": 30,
+								"cents": 26699
+							}
+						]
+					},
+					{
+						"type": "paragraph",
+						"text": "W przypadku dostaw do tych krajów mogą wystąpić dodatkowe należności importowe, podatki lub opłaty celne."
+					}
+				]
+			},
+			{
+				"title": "9. Dostawy do Zjednoczonego Królestwa i USA",
 				"blocks": [
 					{
 						"type": "paragraph",
 						"text": "Zamówienia do Zjednoczonego Królestwa, w tym Irlandii Północnej, obsługujemy wyłącznie po zgłoszeniu zapytania e-mailem."
+					},
+					{
+						"type": "paragraph",
+						"text": "Zamówienia do USA wymagają indywidualnej wyceny wysyłki ze względu na aktualne ograniczenia DHL dotyczące przesyłek handlowych. Prosimy o kontakt e-mailowy."
 					},
 					{
 						"type": "paragraph",
@@ -1284,7 +1376,7 @@
 				]
 			},
 			{
-				"title": "8. Wysyłka na cały świat i zapytania indywidualne",
+				"title": "10. Wysyłka na cały świat i zapytania indywidualne",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1312,7 +1404,7 @@
 				]
 			},
 			{
-				"title": "9. Czas przygotowania zamówienia",
+				"title": "11. Czas przygotowania zamówienia",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1331,7 +1423,7 @@
 				]
 			},
 			{
-				"title": "10. Terminy dostawy",
+				"title": "12. Terminy dostawy",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1348,7 +1440,7 @@
 				]
 			},
 			{
-				"title": "11. Metody płatności",
+				"title": "13. Metody płatności",
 				"blocks": [
 					{
 						"type": "heading",
@@ -1388,7 +1480,7 @@
 				]
 			},
 			{
-				"title": "12. Opłaty celne i należności importowe",
+				"title": "14. Opłaty celne i należności importowe",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1418,7 +1510,7 @@
 				]
 			},
 			{
-				"title": "13. Kontakt w sprawach dostawy i płatności",
+				"title": "15. Kontakt w sprawach dostawy i płatności",
 				"blocks": [
 					{
 						"type": "paragraph",
@@ -1896,7 +1988,7 @@
 		},
 		{
 			"title": "Jakie są koszty przesyłki?",
-			"answer": "Niemcy: 4,90 € brutto, darmowa dostawa od 50 € wartości produktów brutto (do 30 kg). Polska i pozostałe kraje UE poza Niemcami oraz Monaco: do 2 kg – 11,99 €, do 5 kg – 20,49 €, do 10 kg – 25,49 €, do 20 kg – 31,49 €, do 30 kg – 48,49 €. Szwajcaria: do 2 kg – 16,99 €, do 5 kg – 29,99 €, do 10 kg – 37,99 €, do 20 kg – 51,99 €, do 30 kg – 65,99 €. Pozostałe obsługiwane kraje Europy: do 2 kg – 19,99 €, do 5 kg – 32,99 €, do 10 kg – 40,99 €, do 20 kg – 55,99 €, do 30 kg – 70,99 €. Zjednoczone Emiraty Arabskie i Katar: do 2 kg – 22,99 €, do 5 kg – 48,99 €, do 10 kg – 64,99 €, do 20 kg – 103,99 €, do 30 kg – 144,99 €. Są to końcowe ceny dostawy; ewentualne opłaty importowe nie są wliczone. Zamówienia powyżej limitu wagowego wymagają kontaktu e-mailowego. Wszystkie zamówienia do Wielkiej Brytanii, w tym Irlandii Północnej, obsługujemy wyłącznie przez e-mail. Dostawy do krajów niewymienionych w formularzu wymagają bezpośredniego kontaktu w celu indywidualnej wyceny: Iwon@iwonnaildisplay.de."
+			"answer": "Niemcy: do 2 kg – 5,19 €, do 5 kg – 7,69 €, do 10 kg – 10,49 €, do 20 kg – 18,99 €, do 30 kg – 23,99 €, wszystkie ceny brutto. Darmowa dostawa od 50 € wartości produktów brutto po rabatach (do 30 kg). Polska i pozostałe kraje UE poza Niemcami oraz Monaco: do 2 kg – 11,99 €, do 5 kg – 20,49 €, do 10 kg – 25,49 €, do 20 kg – 31,49 €, do 30 kg – 48,49 €. Szwajcaria: do 2 kg – 16,99 €, do 5 kg – 29,99 €, do 10 kg – 37,99 €, do 20 kg – 51,99 €, do 30 kg – 65,99 €. Pozostałe obsługiwane kraje Europy: do 2 kg – 19,99 €, do 5 kg – 32,99 €, do 10 kg – 40,99 €, do 20 kg – 55,99 €, do 30 kg – 70,99 €. Zjednoczone Emiraty Arabskie, Katar, Arabia Saudyjska, Kuwejt, Bahrajn, Oman, Japonia, Korea Południowa i Singapur (strefa DHL 7): do 2 kg – 22,99 €, do 5 kg – 48,99 €, do 10 kg – 64,99 €, do 20 kg – 103,99 €, do 30 kg – 144,99 €. Kanada (strefa DHL 5): do 2 kg – 23,99 €, do 5 kg – 50,99 €, do 10 kg – 80,99 €, do 20 kg – 145,99 €, do 30 kg – 210,99 €. Australia i Nowa Zelandia (strefa DHL 8): do 2 kg – 24,99 €, do 5 kg – 58,99 €, do 10 kg – 99,99 €, do 20 kg – 179,99 €, do 30 kg – 266,99 €. Są to końcowe ceny dostawy; ewentualne opłaty importowe nie są wliczone. Zamówienia powyżej limitu wagowego wymagają kontaktu e-mailowego. Wszystkie zamówienia do Wielkiej Brytanii, w tym Irlandii Północnej, oraz USA obsługujemy wyłącznie przez e-mail. Dostawy do krajów niewymienionych w formularzu wymagają bezpośredniego kontaktu w celu indywidualnej wyceny: Iwon@iwonnaildisplay.de."
 		},
 		{
 			"title": "Czy są jakieś odchylenia w opisie produktów?",
@@ -1976,6 +2068,7 @@
 			"VAT_UNAVAILABLE": "Weryfikacja VIES jest chwilowo niedostępna. Spróbuj ponownie lub skontaktuj się z nami e-mailowo.",
 			"MANUAL_QUOTE": "Ta dostawa wymaga indywidualnej wyceny. Prosimy o kontakt e-mailowy.",
 			"UK_MANUAL_QUOTE": "Wszystkie zamówienia do Wielkiej Brytanii, w tym Irlandii Północnej, obsługujemy wyłącznie przez e-mail. Prosimy o kontakt.",
+			"US_MANUAL_QUOTE": "Zamówienia do USA wymagają indywidualnej wyceny wysyłki ze względu na aktualne ograniczenia DHL dotyczące przesyłek handlowych. Prosimy o kontakt e-mailowy.",
 			"WEIGHT_LIMIT": "To zamówienie przekracza limit 30 kg. Zamówienie online jest niedostępne. Prosimy o bezpośredni kontakt e-mailowy w celu wyceny dostawy.",
 			"QUOTE_CHANGED": "Kwota zamówienia lub stawka VAT uległa zmianie. Przelicz zamówienie przed ponownym zatwierdzeniem.",
 			"QUOTE_UNAVAILABLE": "Nie udało się obliczyć zamówienia. Spróbuj ponownie.",
