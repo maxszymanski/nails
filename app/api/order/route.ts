@@ -347,7 +347,7 @@ export async function POST(req: Request) {
 					${viesHtml}
 
 					<h2 style="margin: 26px 0 12px; color: #060606; font-size: 20px; line-height: 1.3;">Zu verpackende Artikel</h2>
-					<p style="margin: 0 0 12px; color: #565656;"><strong style="color: #060606;">Produktgewicht (ohne Verpackung):</strong> ${quote.totalWeightGrams} g (${new Intl.NumberFormat('de', { maximumFractionDigits: 3 }).format(quote.totalWeightGrams / 1000)} kg)</p>
+					<p style="margin: 0 0 12px; color: #565656;"><strong style="color: #060606;">Versandgewicht (inkl. Verpackung):</strong> ${quote.totalWeightGrams} g (${new Intl.NumberFormat('de', { maximumFractionDigits: 3 }).format(quote.totalWeightGrams / 1000)} kg)</p>
 					<table style="width: 100%; border-collapse: collapse; font-size: 14px;">
 						<thead>
 							<tr>

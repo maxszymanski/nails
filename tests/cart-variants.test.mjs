@@ -116,7 +116,7 @@ test('all 35 variants use 30% sticker discounts with catalog VAT and weight', ()
 	for (const product of stickers) for (const variant of product.variants) {
 		const cart = { items: [{ id: product.id, quantity: 3, variantId: variant.id }] }
 		const quote = calculateQuote(cart, 'DE')
-		assert.equal(quote.totalWeightGrams, 15)
+		assert.equal(quote.totalWeightGrams, 6)
 		assert.equal(quote.subtotalCents, (product.id === 6 ? 147 : 188) * 3)
 		assert.equal(quote.discountCents, (product.id === 6 ? 63 : 81) * 3)
 		assert.equal(quote.subtotalCents + quote.productVatCents, (product.id === 6 ? 175 : 224) * 3)

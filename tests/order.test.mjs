@@ -109,7 +109,7 @@ for (const lng of ['de', 'pl', 'en']) {
 		assert.equal(quote.subtotalCents, 1366)
 		assert.equal(quote.productVatCents, 260)
 		assert.equal(quote.discountCents, 585)
-		assert.equal(quote.totalWeightGrams, 95)
+		assert.equal(quote.totalWeightGrams, 305)
 		assert.equal(quote.totalCents, 2116)
 		const accepted = await api.post(body)
 		assert.equal(accepted.status, 200)
@@ -133,7 +133,7 @@ for (const lng of ['de', 'pl', 'en']) {
 		const quote = calculateQuote(body.cart, 'DE')
 		body.expectedTotalCents = quote.totalCents
 		assert.equal(quote.totalCents, 2014)
-		assert.equal(quote.totalWeightGrams, 60)
+		assert.equal(quote.totalWeightGrams, 112)
 		const api = harness()
 		const preview = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
 		assert.equal(preview.status, 200)
@@ -359,7 +359,7 @@ for (const lng of ['pl', 'en', 'de']) {
 		const german = JSON.parse(readFileSync(path.join(root, 'app/i18n/locales/de/translations.json'), 'utf8'))
 		const localized = JSON.parse(readFileSync(path.join(root, `app/i18n/locales/${lng}/translations.json`), 'utf8'))
 		assert.equal(owner.subject, `Neue Bestellung #${orderNumber}`)
-		for (const value of ['lang="de"', 'Kundendaten', 'Vor- und Nachname:', 'E-Mail:', 'Nachricht:', 'Lieferadresse', 'Zu verpackende Artikel', 'Produktgewicht (ohne Verpackung):', 'Menge', 'Preis', 'Polen', 'Inhaber: Tomasz Ptaszynski', 'Salon Testowy', body.customer.message]) {
+		for (const value of ['lang="de"', 'Kundendaten', 'Vor- und Nachname:', 'E-Mail:', 'Nachricht:', 'Lieferadresse', 'Zu verpackende Artikel', 'Versandgewicht (inkl. Verpackung):', 'Menge', 'Preis', 'Polen', 'Inhaber: Tomasz Ptaszynski', 'Salon Testowy', body.customer.message]) {
 			assert.ok(owner.html.includes(value), value)
 		}
 		for (const product of products) {
@@ -489,12 +489,14 @@ for (const [country, shipping] of [
 	})
 }
 
-test('calculates the weight of each catalog product in grams', () => {
+test('calculates each pack with its packaging independently, including mixed variants', () => {
 	const { calculateQuote } = loadModule('src/lib/checkout.ts')
-	for (const [id, weightGrams] of [[0, 30], [1, 35], [2, 30], [3, 890], [4, 2181], [5, 109]]) {
-		assert.equal(calculateQuote({ items: [{ id, quantity: 1 }] }, 'DE').totalWeightGrams, weightGrams)
-		assert.equal(calculateQuote({ items: [{ id, quantity: 3 }] }, 'DE').totalWeightGrams, weightGrams * 3)
+	for (const [id, weightGrams, variantId] of [[0, 100], [1, 105], [2, 100], [3, 1039], [4, 2370], [5, 175], [6, 2, 'a01-a12'], [7, 2, 'd16-d30']]) {
+		const variant = variantId ? { variantId } : {}
+		assert.equal(calculateQuote({ items: [{ id, quantity: 1, ...variant }] }, 'DE').totalWeightGrams, weightGrams)
+		assert.equal(calculateQuote({ items: [{ id, quantity: 3, ...variant }] }, 'DE').totalWeightGrams, weightGrams * 3)
 	}
+	assert.equal(calculateQuote({ items: [{ id: 6, quantity: 2, variantId: 'a01-a12' }, { id: 6, quantity: 3, variantId: 'b01-b12' }] }, 'DE').totalWeightGrams, 10)
 })
 
 test('recalculates mixed cart weight after quantity changes and removal', () => {
@@ -503,13 +505,13 @@ test('recalculates mixed cart weight after quantity changes and removal', () => 
 		{ id: 0, quantity: 3 }, { id: 1, quantity: 2 }, { id: 2, quantity: 4 },
 		{ id: 3, quantity: 1 }, { id: 4, quantity: 1 }, { id: 5, quantity: 2 },
 	] }
-	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 3569)
+	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 4669)
 	cart.items[5].quantity = 3
-	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 3678)
+	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 4844)
 	cart.items[5].quantity = 1
-	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 3460)
+	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 4494)
 	cart.items = cart.items.filter(item => item.id !== 4)
-	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 1279)
+	assert.equal(calculateQuote(cart, 'DE').totalWeightGrams, 2124)
 })
 
 for (const id of [6, 7]) {
@@ -533,20 +535,20 @@ test('quote API accepts orders between 2 and 20 kg without adding weight to cust
 	const response = await api.quote({ cart: body.cart, delivery: { country: 'DE', isBusiness: false, vatId: '' } })
 	assert.equal(response.status, 200)
 	const { quote } = await response.json()
-	assert.equal(quote.totalWeightGrams, 2181)
+	assert.equal(quote.totalWeightGrams, 2370)
 	assert.equal(quote.totalCents, body.expectedTotalCents)
 	assert.equal(quote.shippingCents, 0)
 	assert.equal((await api.post(body)).status, 200)
-	assert.doesNotMatch(api.calls[0].emails[1].html, /totalWeightGrams|weightGrams|2181 g/)
+	assert.doesNotMatch(api.calls[0].emails[1].html, /totalWeightGrams|weightGrams|2370 g/)
 })
 
 for (const lng of ['pl', 'de', 'en']) {
 	test(`only owner emails show server-calculated product weight for ${lng} orders`, async () => {
 		const { calculateQuote } = loadModule('src/lib/checkout.ts')
 		for (const [items, weight] of [
-			[[{ id: 0, quantity: 4 }], '120 g (0,12 kg)'],
-			[[{ id: 4, quantity: 1 }], '2181 g (2,181 kg)'],
-			[[{ id: 4, quantity: 2 }, { id: 1, quantity: 3 }, { id: 5, quantity: 1 }], '4576 g (4,576 kg)'],
+			[[{ id: 0, quantity: 4 }], '400 g (0,4 kg)'],
+			[[{ id: 4, quantity: 1 }], '2370 g (2,37 kg)'],
+			[[{ id: 4, quantity: 2 }, { id: 1, quantity: 3 }, { id: 5, quantity: 1 }], '5230 g (5,23 kg)'],
 		]) {
 			const api = harness()
 			const body = order()
@@ -556,7 +558,8 @@ for (const lng of ['pl', 'de', 'en']) {
 			assert.equal((await api.post(body)).status, 200)
 			const [owner, customer] = api.calls[0].emails
 			assert.equal(owner.to, environment.ORDER_OWNER_EMAIL)
-			assert.ok(owner.html.includes(`Produktgewicht (ohne Verpackung):</strong> ${weight}`))
+			assert.ok(owner.html.includes(`Versandgewicht (inkl. Verpackung):</strong> ${weight}`))
+			assert.ok(!owner.html.includes('ohne Verpackung'))
 			assert.equal(customer.to, body.customer.email)
 			assert.ok(!customer.html.includes('Waga produktów'))
 			assert.ok(!customer.html.includes(weight))
@@ -639,7 +642,7 @@ for (const [countries, prices] of [
 test('cart blocks the form below the minimum or above 30 kg and updates its progress', () => {
 	const React = require('react')
 	const { renderToStaticMarkup } = require('react-dom/server')
-	let quantity = 1001
+	let quantity = 301
 	let continueButton
 	const { default: CartModal } = loadModule('src/components/ui/CartModal.tsx', {
 		react: React,
@@ -657,7 +660,7 @@ test('cart blocks the form below the minimum or above 30 kg and updates its prog
 		'./LogoLink': { __esModule: true, default: () => null },
 		'./CompatibleProducts': { __esModule: true, default: () => null },
 	})
-	for (const [count, blocked] of [[1001, true], [1000, false], [999, false], [1001, true], [2, false], [3, false], [1, false]]) {
+	for (const [count, blocked] of [[301, true], [300, false], [299, false], [301, true], [2, false], [3, false], [1, false]]) {
 		quantity = count
 		const html = renderToStaticMarkup(React.createElement(CartModal))
 		const belowMinimum = count * 425 < 1000
@@ -709,8 +712,8 @@ for (const country of ['DE', 'PL', 'CH', 'NO', 'MC', 'AE', 'QA']) {
 
 test('quantity changes and mixed products choose a new shipping band', () => {
 	const { calculateQuote } = loadModule('src/lib/checkout.ts')
-	const cart = { items: [{ id: 3, quantity: 2 }, { id: 5, quantity: 2 }] }
-	assert.equal(calculateQuote(cart, 'PL').shippingCents, 1199) // 1998 g
+	const cart = { items: [{ id: 3, quantity: 1 }, { id: 5, quantity: 5 }] }
+	assert.equal(calculateQuote(cart, 'PL').shippingCents, 1199) // 1914 g
 	cart.items.push({ id: 0, quantity: 1 })
 	assert.equal(calculateQuote(cart, 'PL').shippingCents, 2049)
 	cart.items[0].quantity = 6
@@ -721,6 +724,26 @@ test('quantity changes and mixed products choose a new shipping band', () => {
 	assert.equal(calculateQuote(cart, 'PL').shippingCents, 4849)
 	cart.items[0].quantity = 34
 	assert.throws(() => calculateQuote(cart, 'PL'), /WEIGHT_LIMIT/)
+})
+
+test('packed catalog weights switch shipping bands when even one sticker pack exceeds a boundary', () => {
+	const { calculateQuote } = loadModule('src/lib/checkout.ts')
+	for (const [quantity, shipping, nextShipping] of [[20, 1199, 2049], [50, 2049, 2549], [100, 2549, 3149], [200, 3149, 4849], [300, 4849, null]]) {
+		const cart = { items: [{ id: 0, quantity }] }
+		const atLimit = calculateQuote(cart, 'PL')
+		assert.equal(atLimit.totalWeightGrams, quantity * 100)
+		assert.equal(atLimit.shippingCents, shipping)
+		cart.items.push({ id: 6, quantity: 1, variantId: 'a01-a12' })
+		if (nextShipping === null) {
+			assert.throws(() => calculateQuote(cart, 'PL'), /WEIGHT_LIMIT/)
+		} else {
+			const aboveLimit = calculateQuote(cart, 'PL')
+			assert.equal(aboveLimit.totalWeightGrams, quantity * 100 + 2)
+			assert.equal(aboveLimit.shippingCents, nextShipping)
+		}
+	}
+	assert.equal(calculateQuote({ items: [{ id: 4, quantity: 12 }] }, 'DE').totalWeightGrams, 28440)
+	assert.throws(() => calculateQuote({ items: [{ id: 4, quantity: 13 }] }, 'DE'), /WEIGHT_LIMIT/)
 })
 
 test('Monaco uses French VAT and the EU shipping prices', async () => {
@@ -1060,12 +1083,12 @@ for (const [country, standardRate, prices, viesEligible] of auditDestinations) {
 			return Response.json({ ...data, valid: true })
 		} })
 		for (const [items, subtotalCents, totalWeightGrams, band] of [
-			[[{ id: 0, quantity: 1 }], 357, 30, 0],
-			[[{ id: 3, quantity: 2 }, { id: 5, quantity: 2 }], 10086, 1998, 0],
-			[[{ id: 4, quantity: 1 }], 5000, 2181, 1],
-			[[{ id: 4, quantity: 3 }], 15000, 6543, 2],
-			[[{ id: 4, quantity: 8 }], 40000, 17448, 3],
-			[[{ id: 4, quantity: 10 }], 50000, 21810, 4],
+			[[{ id: 0, quantity: 1 }], 357, 100, 0],
+			[[{ id: 3, quantity: 2 }, { id: 5, quantity: 2 }], 10086, 2428, 1],
+			[[{ id: 4, quantity: 1 }], 5000, 2370, 1],
+			[[{ id: 4, quantity: 3 }], 15000, 7110, 2],
+			[[{ id: 4, quantity: 8 }], 40000, 18960, 3],
+			[[{ id: 4, quantity: 10 }], 50000, 23700, 4],
 		]) {
 			for (const mode of ['private', 'business', 'businessVatId']) {
 				const vatRate = mode === 'businessVatId' && viesEligible ? 0 : standardRate

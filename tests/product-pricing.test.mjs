@@ -58,7 +58,7 @@ const expectedSale = [4.25, 7.76, 4.25, 47.6, 59.5, 12.41]
 
 const stickerProducts = catalog.filter(product => product.variants)
 
-test('sticker catalog applies 30% off both packs without changing base prices, photos or weights', () => {
+test('sticker catalog applies 30% off both packs with approved photos and 2 g pack weights', () => {
 	assert.deepEqual(Array.from(stickerProducts, product => [product.id, product.sku, product.price]), [
 		[6, 'ind-stickers-display', 2.1], [7, 'ind-stickers-frame', 2.69],
 	])
@@ -68,7 +68,7 @@ test('sticker catalog applies 30% off both packs without changing base prices, p
 	]
 	for (const [index, product] of stickerProducts.entries()) {
 		assert.equal(product.inStock, true)
-		assert.equal(product.weightGrams, 5)
+		assert.equal(product.weightGrams, 2)
 		assert.equal(product.discount, 30)
 		assert.equal(getGermanGrossPrice(product.price), [2.5, 3.2][index])
 		assert.equal(getDiscountedPrice(product.price, product.discount), [1.47, 1.88][index])
@@ -230,7 +230,7 @@ test('German discounted prices match checkout cents without changing the base ca
 	}
 })
 
-for (const quantity of [2, 3, 7, 13]) {
+for (const quantity of [2, 3, 7, 12]) {
 	test(`German checkout matches discounted unit gross prices for ${quantity} units`, () => {
 		for (const product of products) {
 			const quote = calculateQuote({ items: [{ id: product.id, quantity }] }, 'DE')

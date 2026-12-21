@@ -47,7 +47,7 @@ for (const [value, expected] of [
 	['ind-nails:3', [[0, 3]]],
 	['ind-nails:2,ind-frame:1', [[0, 2], [3, 1]]],
 	['ind-cabinet:2,ind-magnetic:17', [[4, 2], [1, 17]]],
-	['ind-nails:1000', [[0, 1000]]],
+	['ind-nails:300', [[0, 300]]],
 ]) {
 	test(`imports exact catalog quantities: ${value}`, () => {
 		const result = parseMetaCheckout(input(value))
@@ -105,8 +105,8 @@ for (const [params, code] of [
 	[input('IND-NAILS:1'), 'UNKNOWN_PRODUCT'], [input('__proto__:1'), 'UNKNOWN_PRODUCT'],
 	[input('constructor:1'), 'UNKNOWN_PRODUCT'], [input('<script>:1'), 'UNKNOWN_PRODUCT'],
 	[input('ind-nails:1,ind-nails:2'), 'DUPLICATE_PRODUCT'],
-	[input('ind-nails:1001'), 'WEIGHT_LIMIT'], [input('ind-cabinet:14'), 'WEIGHT_LIMIT'],
-	[input('ind-nails:999,ind-magnetic:1'), 'WEIGHT_LIMIT'],
+	[input('ind-nails:301'), 'WEIGHT_LIMIT'], [input('ind-cabinet:13'), 'WEIGHT_LIMIT'],
+	[input('ind-nails:299,ind-magnetic:1'), 'WEIGHT_LIMIT'],
 	[{ products: 'ind-nails:1', coupon: ['a', 'b'] }, 'INVALID_PRODUCTS'],
 	[{ products: 'ind-nails:1', coupon: 'SUMMERSALE20' }, 'COUPON_UNSUPPORTED'],
 ]) {

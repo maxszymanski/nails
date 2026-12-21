@@ -22,7 +22,7 @@ export type Product = {
 	discount?: number
 	inStock: boolean
 	googleProductCategory: string
-	weightGrams: number
+	weightGrams: number // Shipping weight per pack, including its packaging.
 	images: string[]
 	patent?: string
 	variants?: ProductVariant[]
@@ -46,7 +46,7 @@ export const products: Product[] = [
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
-		weightGrams: 30,
+		weightGrams: 100,
 		images: [
 			'/assets/nails/nail.png',
 			'/assets/nails/nail-2.png',
@@ -64,7 +64,7 @@ export const products: Product[] = [
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
-		weightGrams: 35,
+		weightGrams: 105,
 		images: [
 			'/assets/magnetic/magnetic-nails.png',
 			'/assets/magnetic/magnetic-nails-2.png',
@@ -82,7 +82,7 @@ export const products: Product[] = [
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
-		weightGrams: 30,
+		weightGrams: 100,
 		images: [
 			'/assets/transparent/transparent-nails.png',
 			'/assets/transparent/transparent-nails-2.png',
@@ -100,7 +100,7 @@ export const products: Product[] = [
 		discount: 50,
 		inStock: true,
 		googleProductCategory: '4160',
-		weightGrams: 890,
+		weightGrams: 1039,
 		images: [
 			'/assets/frame/frame-nails.png',
 			'/assets/frame/frame-nails-2.png',
@@ -117,7 +117,7 @@ export const products: Product[] = [
 		discount: 50,
 		inStock: true,
 		googleProductCategory: '4160',
-		weightGrams: 2181,
+		weightGrams: 2370,
 		images: [
 			'/assets/cabinet/cabinet-nails.png',
 			'/assets/cabinet/cabinet-nails-2.png',
@@ -134,7 +134,7 @@ export const products: Product[] = [
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
-		weightGrams: 109,
+		weightGrams: 175,
 		images: [
 			'/assets/display/display-nails.png',
 			'/assets/display/display-nails-2.png',
@@ -151,8 +151,7 @@ export const products: Product[] = [
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
-		// Provisional weight per pack, to be confirmed before production.
-		weightGrams: 5,
+		weightGrams: 2,
 		images: [
 			'/assets/display/display-stickers.png',
 			'/assets/display/display-nails.png',
@@ -174,8 +173,7 @@ export const products: Product[] = [
 		discount: 30,
 		inStock: true,
 		googleProductCategory: '499897',
-		// Provisional weight per pack, to be confirmed before production.
-		weightGrams: 5,
+		weightGrams: 2,
 		images: [
 			'/assets/frame/frame-nails-3.png',
 			'/assets/frame/frame-nails-4.png',

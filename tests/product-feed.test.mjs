@@ -54,6 +54,7 @@ test('stickers publish two general products with regular and 30% sale prices mat
 		assert.equal(item['g:sale_price'], `${data.offers.price} EUR`)
 		assert.equal(item['g:link'], data.url)
 		assert.equal(item['g:availability'], 'in_stock')
+		assert.equal(item['g:shipping_weight'], '2 g')
 		for (const variant of product.variants) {
 			assert.ok(!feed.rss.channel.item.some(item => item['g:id'] === variant.sku))
 			const quote = calculateQuote({ items: [{ id: product.id, variantId: variant.id, quantity: 1 }] }, 'DE')
